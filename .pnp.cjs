@@ -5397,10 +5397,10 @@ const RAW_RUNTIME_STATE =
       }]\
     ]],\
     ["dompurify", [\
-      ["npm:3.4.17", {\
-        "packageLocation": "../../.yarn/berry/cache/dompurify-npm-3.4.17-925de8a518-10c0.zip/node_modules/dompurify/",\
+      ["npm:3.5.1", {\
+        "packageLocation": "../../.yarn/berry/cache/dompurify-npm-3.5.1-1ea87e3298-10c0.zip/node_modules/dompurify/",\
         "packageDependencies": [\
-          ["dompurify", "npm:3.4.17"],\
+          ["dompurify", "npm:3.5.1"],\
           ["@types/trusted-types", "npm:2.0.7"]\
         ],\
         "linkType": "HARD"\
@@ -8379,7 +8379,7 @@ const RAW_RUNTIME_STATE =
           ["d3-sankey", "npm:0.12.3"],\
           ["dagre-d3-es", "npm:7.0.14"],\
           ["dayjs", "npm:1.11.23"],\
-          ["dompurify", "npm:3.4.17"],\
+          ["dompurify", "npm:3.5.1"],\
           ["es-toolkit", "npm:1.48.1"],\
           ["fastdom", "npm:1.0.12"],\
           ["katex", "npm:0.16.47"],\
