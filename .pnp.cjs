@@ -159,7 +159,7 @@ const RAW_RUNTIME_STATE =
           ["debug", "virtual:78bc20dbf78cba6c65082eb5aff7e39fb1e65131367642c1c1f56d438aa3485100ac20e632291bf65b59c8dc6f30cf02e3c6b442edd0c12f687c22a4080aa3a2#npm:4.4.3"],\
           ["gensync", "npm:1.0.0-beta.2"],\
           ["json5", "npm:2.2.3"],\
-          ["semver", "npm:6.3.1"]\
+          ["semver", "npm:6.3.2"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -199,7 +199,7 @@ const RAW_RUNTIME_STATE =
           ["@babel/helper-validator-option", "npm:7.29.7"],\
           ["browserslist", "npm:4.28.9"],\
           ["lru-cache", "npm:5.1.1"],\
-          ["semver", "npm:6.3.1"]\
+          ["semver", "npm:6.3.2"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -2224,7 +2224,7 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "../../.yarn/berry/cache/@npmcli-fs-npm-3.1.1-c19bd09f3c-10c0.zip/node_modules/@npmcli/fs/",\
         "packageDependencies": [\
           ["@npmcli/fs", "npm:3.1.1"],\
-          ["semver", "npm:7.6.3"]\
+          ["semver", "npm:7.8.5"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -3348,7 +3348,7 @@ const RAW_RUNTIME_STATE =
           ["fast-glob", "npm:3.3.2"],\
           ["is-glob", "npm:4.0.3"],\
           ["minimatch", "npm:10.2.5"],\
-          ["semver", "npm:7.6.3"],\
+          ["semver", "npm:7.8.5"],\
           ["ts-api-utils", "virtual:ea8ec723dcf7998a9dbf6624cdefc9b5876e64a73955fe049a1f3698334d566106888bd6bb2a3d3ec67ef4c8d2e8b5efb7d5ce872070ce2a3d333122e1884012#npm:1.3.0"],\
           ["typescript", null]\
         ],\
@@ -3369,7 +3369,7 @@ const RAW_RUNTIME_STATE =
           ["fast-glob", "npm:3.3.2"],\
           ["is-glob", "npm:4.0.3"],\
           ["minimatch", "npm:10.2.5"],\
-          ["semver", "npm:7.6.3"],\
+          ["semver", "npm:7.8.5"],\
           ["ts-api-utils", "virtual:dadef7c18db08a7a31423dd44fd69e905dfeee2caf58568a0364e535a6b92716fc760d06431593bafa758787734bd7921bb1daaf39156076a88f4cc44da005d4#npm:1.3.0"],\
           ["typescript", "patch:typescript@npm%3A5.6.2#optional!builtin<compat/typescript>::version=5.6.2&hash=8c6c40"]\
         ],\
@@ -5934,7 +5934,7 @@ const RAW_RUNTIME_STATE =
           ["object.fromentries", "npm:2.0.8"],\
           ["object.groupby", "npm:1.0.3"],\
           ["object.values", "npm:1.2.0"],\
-          ["semver", "npm:6.3.1"],\
+          ["semver", "npm:6.3.2"],\
           ["tsconfig-paths", "npm:3.15.0"]\
         ],\
         "packagePeers": [\
@@ -6013,7 +6013,7 @@ const RAW_RUNTIME_STATE =
           ["object.values", "npm:1.2.0"],\
           ["prop-types", "npm:15.8.1"],\
           ["resolve", "patch:resolve@npm%3A2.0.0-next.5#optional!builtin<compat/resolve>::version=2.0.0-next.5&hash=c3c19d"],\
-          ["semver", "npm:6.3.1"],\
+          ["semver", "npm:6.3.2"],\
           ["string.prototype.matchall", "npm:4.0.11"],\
           ["string.prototype.repeat", "npm:1.0.0"]\
         ],\
@@ -6934,7 +6934,7 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "../../.yarn/berry/cache/is-bun-module-npm-1.2.1-1b6eb6a54c-10c0.zip/node_modules/is-bun-module/",\
         "packageDependencies": [\
           ["is-bun-module", "npm:1.2.1"],\
-          ["semver", "npm:7.6.3"]\
+          ["semver", "npm:7.8.5"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -7258,7 +7258,7 @@ const RAW_RUNTIME_STATE =
           ["@babel/parser", "npm:7.28.5"],\
           ["@istanbuljs/schema", "npm:0.1.3"],\
           ["istanbul-lib-coverage", "npm:3.2.2"],\
-          ["semver", "npm:7.7.3"]\
+          ["semver", "npm:7.8.5"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -7857,7 +7857,7 @@ const RAW_RUNTIME_STATE =
           ["jest-message-util", "npm:30.4.1"],\
           ["jest-util", "npm:30.4.1"],\
           ["pretty-format", "npm:30.4.1"],\
-          ["semver", "npm:7.7.3"],\
+          ["semver", "npm:7.8.5"],\
           ["synckit", "npm:0.11.11"]\
         ],\
         "linkType": "HARD"\
@@ -8299,7 +8299,7 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "../../.yarn/berry/cache/make-dir-npm-4.0.0-ec3cd921cc-10c0.zip/node_modules/make-dir/",\
         "packageDependencies": [\
           ["make-dir", "npm:4.0.0"],\
-          ["semver", "npm:7.7.3"]\
+          ["semver", "npm:7.8.5"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -8697,7 +8697,7 @@ const RAW_RUNTIME_STATE =
           ["make-fetch-happen", "npm:13.0.1"],\
           ["nopt", "npm:7.2.1"],\
           ["proc-log", "npm:4.2.0"],\
-          ["semver", "npm:7.6.3"],\
+          ["semver", "npm:7.8.5"],\
           ["tar", "npm:7.5.22"],\
           ["which", "npm:4.0.0"]\
         ],\
@@ -9791,24 +9791,10 @@ const RAW_RUNTIME_STATE =
       }]\
     ]],\
     ["semver", [\
-      ["npm:6.3.1", {\
-        "packageLocation": "../../.yarn/berry/cache/semver-npm-6.3.1-bcba31fdbe-10c0.zip/node_modules/semver/",\
+      ["npm:6.3.2", {\
+        "packageLocation": "../../.yarn/berry/cache/semver-npm-6.3.2-7d8788dad7-10c0.zip/node_modules/semver/",\
         "packageDependencies": [\
-          ["semver", "npm:6.3.1"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:7.6.3", {\
-        "packageLocation": "../../.yarn/berry/cache/semver-npm-7.6.3-57e82c14d5-10c0.zip/node_modules/semver/",\
-        "packageDependencies": [\
-          ["semver", "npm:7.6.3"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:7.7.3", {\
-        "packageLocation": "../../.yarn/berry/cache/semver-npm-7.7.3-9cf7b3b46c-10c0.zip/node_modules/semver/",\
-        "packageDependencies": [\
-          ["semver", "npm:7.7.3"]\
+          ["semver", "npm:6.3.2"]\
         ],\
         "linkType": "HARD"\
       }],\
