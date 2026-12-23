@@ -54,7 +54,7 @@ for (const name of GOOD) {
 
 test("만점의 모양", () => {
   assert.deepEqual(S.boxes, {
-    walls: { hit: 1, extra: 0 },
+    walls: { hit: 1, extra: 0, gap: 0 },
     openings: {
       ok: 5,
       total: 5,
@@ -97,7 +97,7 @@ test("같은 장면은 몇 번을 매겨도 같은 값", () => {
 
 test("empty: 전부 0", () => {
   const s = S.empty;
-  assert.deepEqual(s.walls, { hit: 0, extra: 0 });
+  assert.deepEqual(s.walls, { hit: 0, extra: 0, gap: 0.5 });
   assert.equal(s.openings.ok, 0);
   assert.equal(s.furniture.ok, 0);
   assert.equal(s.walk.reached, 0);
@@ -106,7 +106,7 @@ test("empty: 전부 0", () => {
 
 test("invisible: 안 보이는 벽은 벽이 아니다", () => {
   const s = S.invisible;
-  assert.deepEqual(s.walls, { hit: 0, extra: 0 });
+  assert.deepEqual(s.walls, { hit: 0, extra: 0, gap: 0.5 });
   assert.equal(s.openings.ok, 0);
   assert.equal(s.walk.reached, 0);
   assert.equal(s.furniture.ok, s.furniture.total);
@@ -119,6 +119,16 @@ test("missing-wall: 안벽 하나가 빠지면 hit 이 줄고 falseHoles 가 는
   assert.equal(s.openings.falseHoles, 1);
   assert.equal(s.openings.ok, s.openings.total);
   assert.equal(s.hint, null);
+});
+
+test("gap: 5cm 안에서도 빗나간 만큼 늘고, 빠진 벽은 0.5m 까지만 센다", () => {
+  // 옆으로 3cm 옮긴 집: 옮긴 방향과 나란한 벽은 그대로 겹치므로 평균은 3cm 보다 작다
+  const near = S["shifted-0.03m"].walls;
+  assert.equal(near.hit, 1);
+  assert.ok(near.gap > 0.005 && near.gap <= 0.03, `${near.gap}`);
+  assert.ok(S["shifted-0.5m"].walls.gap > near.gap * 5);
+  const missing = S["missing-wall"].walls;
+  assert.ok(missing.gap > 0 && missing.gap < 0.5, `${missing.gap}`);
 });
 
 test("문이 달린 안벽이 빠지면 그 문들도 틀리고 구간마다 구멍을 센다", () => {
@@ -225,7 +235,9 @@ test("허용 오차는 5cm 까지다", () => {
     scene.position.z = dz;
     return scoreScene(THREE, scene, room()).walls;
   };
-  assert.deepEqual(scoreAt(0.05), { hit: 1, extra: 0 });
+  const at = scoreAt(0.05);
+  assert.deepEqual([at.hit, at.extra], [1, 0]);
+  assert.ok(at.gap > 0.02 && at.gap <= 0.05, `${at.gap}`);
   const over = scoreAt(0.055);
   assert.ok(over.hit < 0.6, `${over.hit}`);
   assert.ok(over.extra > 0.2, `${over.extra}`);

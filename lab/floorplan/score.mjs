@@ -40,6 +40,8 @@ export const CUT_HEIGHTS = [
 const TOLERANCE = 0.05;
 const SLACK = 1e-5; // 꼭짓점이 32비트 소수라 생기는 오차. 경계에 딱 걸린 값이 흔들리지 않게 한다
 const STEP = 0.02;
+const FAR = 0.5; // 벽이 없는 자리의 어긋난 거리로 치는 값
+const GAP_STEP = 0.1;
 const REACH = 0.1; // 벽을 가로지르는 선이 양쪽 겉면 밖으로 나가는 길이
 const INSET = 100; // mm. 개구부 끝에서 안팎으로 떨어져 재는 거리
 const HOLE_STEP = 100; // mm
@@ -77,7 +79,11 @@ export function scoreScene(THREE, scene, plan) {
   const faces = HEIGHTS.map((h) => ({ h, points: truthFaces(plan, h, STEP) }));
   const hit = hitRate(faces, nearWalls);
   return {
-    walls: { hit, extra: extraRate(plan, cuts, area) },
+    walls: {
+      hit,
+      extra: extraRate(plan, cuts, area),
+      gap: meanGap(plan, cuts, area),
+    },
     openings: scoreOpenings(plan, isCrossed(nearWalls), isCrossed(nearGlass)),
     furniture: scoreFurniture(plan, itemBoxes(THREE, scene)),
     walk: scoreWalk(plan, cuts, area),
@@ -96,6 +102,22 @@ function hitRate(faces, nearWalls) {
     }
   }
   return found / total;
+}
+
+// 정답 겉면에서 가장 가까운 모델 벽까지의 평균 거리(m, 1mm 단위). hit 은 5cm 를 넘는 순간 뚝 떨어지므로 같이 본다.
+function meanGap(plan, cuts, area) {
+  let [sum, total] = [0, 0];
+  for (const { h, walls: segs } of cuts) {
+    const near = nearby(segs, area, FAR);
+    for (const { x, z } of truthFaces(plan, h, GAP_STEP)) {
+      sum += near(x, z).reduce(
+        (least, seg) => Math.min(least, distanceTo(seg, x, z)),
+        FAR,
+      );
+      total++;
+    }
+  }
+  return Math.round((sum / total) * 1000) / 1000;
 }
 
 // 모델 벽 선 중 정답 벽에서 벗어난 길이의 비율. 점의 개수로 세면 잘게 나눈 메시의 짧은 선이 크게 잡힌다.

@@ -21,7 +21,7 @@ test("정답 scene.js 는 홀로 불러도 만점짜리 방을 만든다", async
   const scene = createScene(THREE);
   assert.ok(scene instanceof THREE.Scene);
   const score = scoreScene(THREE, scene, practice);
-  assert.deepEqual(score.walls, { hit: 1, extra: 0 });
+  assert.deepEqual(score.walls, { hit: 1, extra: 0, gap: 0 });
   assert.deepEqual(
     [score.openings.ok, score.openings.total, score.openings.falseHoles],
     [5, 5, 0],
