@@ -228,8 +228,8 @@ export default function FloorplanLabPage() {
       <Section title="어떻게 쟀나">
         <ul className={LIST}>
           <li>
-            모델은 방을 만드는 코드만 썼어요. 걷기·충돌·기본 조명은 모두 같은
-            틀이 맡아요.
+            모델은 방을 만드는 코드만 썼어요. 걷기와 충돌은 모두 같은 틀이
+            맡아요. 조명은 모델이 직접 달아서 집마다 밝기가 달라요.
           </li>
           <li>
             만든 장면을 수평으로 잘라, 나온 선을 정답과 비교했어요. 벽은{" "}
@@ -246,8 +246,9 @@ export default function FloorplanLabPage() {
           <h3 className="text-lg">이 채점이 못 보는 것</h3>
           <ul className={LIST}>
             <li>
-              벽·문·창은 {tolerance * 100}cm 안이면 맞은 것으로 세요. 그보다
-              조금만 넘어도 점수가 뚝 떨어져요.
+              벽은 {tolerance * 100}cm 안이면 맞은 것으로 세요. 그보다 조금만
+              넘어도 점수가 뚝 떨어져요. 문·창은 양끝이 10cm 가까이 어긋나야
+              틀린 것으로 세요.
             </li>
             <li>
               정답 치수는 대부분 5cm 단위로 떨어져요. 그림에서 어림잡고
@@ -271,6 +272,10 @@ export default function FloorplanLabPage() {
               {furnitureMinIou * 100}% 이상이면 맞은 것으로 세요.
             </li>
             <li>
+              걸린 시간은 제 컴퓨터에서 다른 작업과 겹친 회차가 있어요. 몇 초
+              차이에는 뜻이 없어요.
+            </li>
+            <li>
               회사마다 모델을 부르는 명령줄 도구가 달라요. 셋 다 그림을 여는 것만
               되게 막았고, 실제로 부른 도구는 회차마다 &lsquo;기록&rsquo; 파일의
               tools 에 있어요. 그림을 줄이는 크기는 도구마다 다를 수 있어요. 다른
@@ -284,7 +289,8 @@ export default function FloorplanLabPage() {
           다시 해 보려면:
         </p>
         <pre className="overflow-x-auto border-2 border-foreground bg-muted p-3 text-sm">
-          yarn node lab/floorplan/grade.mjs
+          yarn playwright install chromium{"\n"}yarn node
+          lab/floorplan/grade.mjs
         </pre>
       </Section>
     </article>
