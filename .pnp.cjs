@@ -61,6 +61,7 @@ const RAW_RUNTIME_STATE =
           ["tailwind-merge", "npm:2.6.1"],\
           ["tailwindcss", "npm:3.4.19"],\
           ["tailwindcss-animate", "virtual:8993ff387925ef66b229cd128edda50ead31bfa5cef56df3b2eae4eb0bf0fbcf5a8582e712b53c8745da3d01816d8a17c03741fa555cef1d353e5dc9ae7555ad#npm:1.0.7"],\
+          ["three", "npm:0.186.1"],\
           ["typescript", "patch:typescript@npm%3A5.6.2#optional!builtin<compat/typescript>::version=5.6.2&hash=8c6c40"]\
         ],\
         "linkType": "SOFT"\
@@ -3826,6 +3827,7 @@ const RAW_RUNTIME_STATE =
           ["tailwind-merge", "npm:2.6.1"],\
           ["tailwindcss", "npm:3.4.19"],\
           ["tailwindcss-animate", "virtual:8993ff387925ef66b229cd128edda50ead31bfa5cef56df3b2eae4eb0bf0fbcf5a8582e712b53c8745da3d01816d8a17c03741fa555cef1d353e5dc9ae7555ad#npm:1.0.7"],\
+          ["three", "npm:0.186.1"],\
           ["typescript", "patch:typescript@npm%3A5.6.2#optional!builtin<compat/typescript>::version=5.6.2&hash=8c6c40"]\
         ],\
         "linkType": "SOFT"\
@@ -10443,6 +10445,15 @@ const RAW_RUNTIME_STATE =
         "packageDependencies": [\
           ["thenify-all", "npm:1.6.0"],\
           ["thenify", "npm:3.3.1"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["three", [\
+      ["npm:0.186.1", {\
+        "packageLocation": "../../.yarn/berry/cache/three-npm-0.186.1-df6ba472c4-10c0.zip/node_modules/three/",\
+        "packageDependencies": [\
+          ["three", "npm:0.186.1"]\
         ],\
         "linkType": "HARD"\
       }]\
