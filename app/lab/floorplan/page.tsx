@@ -22,6 +22,8 @@ const URL = "https://app.jell.kr/lab/floorplan";
 const REPO = "https://github.com/jellive/app-promote";
 // 본시험 뒤의 정정과 다시 부른 회차를 덧붙이므로 고정한 커밋이 아니라 main 의 것을 가리킨다
 const REVIEW = `${REPO}/blob/main/lab/floorplan/REVIEW.md`;
+const POST =
+  "https://blog.jell.kr/posts/dev/2026/12/24/floorplan-to-3d-opus-5-6-vs-5-5/";
 
 // openGraph·twitter 를 적으면 상위의 그림이 빠지므로 사이트의 공유 카드 그림을 다시 적는다
 const CARD = [{ url: "/opengraph-image", width: 1200, height: 630, alt: TITLE }];
@@ -65,11 +67,13 @@ function effortsOf({ models }: LabData) {
 
 function callsOf({ runs }: LabData) {
   const reruns = runs.flatMap(({ rerun }) => (rerun ? [rerun] : []));
-  if (!reruns.length) {
-    return "재시도 없이 한 번씩 불렀고 실패한 회차도 남겼어요.";
-  }
   const reasons = [...new Set(reruns)].join(", ");
-  return `정해 둔 횟수만 불렀고, ${reasons} 때문에 답을 못 받은 ${reruns.length}번만 다시 불렀어요. 실패한 회차도 남겼어요.`;
+  const calls = reruns.length
+    ? `정해 둔 횟수만 불렀고, ${reasons} 때문에 답을 못 받은 ${reruns.length}번만 다시 불렀어요.`
+    : "재시도 없이 한 번씩 불렀어요.";
+  return runs.some(({ status }) => status !== "ok")
+    ? `${calls} 실패한 회차도 남겼어요.`
+    : calls;
 }
 
 function Section({
@@ -181,6 +185,9 @@ export default function FloorplanLabPage() {
             다른 문제에서도 그럴지는 알 수 없어요. 시험한 날은 {testedOn(data)}
             (한국 시각)이에요.
           </p>
+          <p>
+            <Link href={POST}>왜 이렇게 쟀는지 쓴 글 읽기</Link>
+          </p>
         </div>
       </Section>
 
@@ -210,6 +217,7 @@ export default function FloorplanLabPage() {
       </Section>
 
       <Section title="걸어 보기">
+        <p>점수가 같아도 집은 서로 다르게 생겼어요. 직접 걸어 보세요.</p>
         <RunViewer data={data} />
       </Section>
 
@@ -240,6 +248,11 @@ export default function FloorplanLabPage() {
             <li>
               벽·문·창은 {tolerance * 100}cm 안이면 맞은 것으로 세요. 그보다
               조금만 넘어도 점수가 뚝 떨어져요.
+            </li>
+            <li>
+              정답 치수는 대부분 5cm 단위로 떨어져요. 그림에서 어림잡고
+              반올림해도 딱 맞을 수 있어서, 벗어남 0.0cm 가 mm 까지 쟀다는 뜻은
+              아니에요.
             </li>
             <li>
               벽은 세 높이에서만 잘라 봐요. 벽이 {Math.max(...heights)}m 보다

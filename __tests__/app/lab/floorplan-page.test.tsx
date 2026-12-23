@@ -131,8 +131,19 @@ describe("/lab/floorplan", () => {
   it("다시 부른 회차가 없으면 재시도 없이 불렀다고 쓴다", () => {
     render(<FloorplanLabPage />);
 
-    expect(screen.getByText(/재시도 없이 한 번씩 불렀고/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/재시도 없이 한 번씩 불렀어요. 실패한 회차도 남겼어요/),
+    ).toBeInTheDocument();
     expect(screen.queryByText("다시 부름")).toBeNull();
+  });
+
+  it("실패한 회차가 없으면 남겼다고 쓰지 않는다", () => {
+    const data = fixture();
+    data.runs.forEach((run) => (run.status = "ok"));
+    jest.mocked(readLabData).mockReturnValue(data);
+    render(<FloorplanLabPage />);
+
+    expect(screen.queryByText(/실패한 회차도 남겼어요/)).toBeNull();
   });
 
   it("다시 부른 회차의 수와 이유를 데이터에서 적고 표에 표시한다", () => {
