@@ -654,6 +654,10 @@ test.describe("끼워 넣은 뷰어", () => {
     page,
   }) => {
     test.skip(!isDesktop(), "키보드는 데스크톱에서 본다");
+    // 리눅스 headless shell 은 마우스를 붙잡으면 가만히 있어도 이동 이벤트를 쏟아 내 키가 밀린다
+    await page.addInitScript(() => {
+      Reflect.deleteProperty(Element.prototype, "requestPointerLock");
+    });
     const frame = await embed(page, TRUTH);
     await state(frame, "ready");
     await page.mouse.click(400, 400);

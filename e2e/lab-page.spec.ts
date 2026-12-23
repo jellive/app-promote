@@ -46,6 +46,11 @@ for (const [width, height] of [
     });
 
     test("눌러서 3D 방을 열고 걷는다", async ({ page }) => {
+      // 리눅스 헤드리스에서는 누르면 마우스가 붙잡혀 그 뒤의 클릭이 페이지의 단추로 가지 않는다.
+      // 사람은 Esc 로 푼다. 붙잡기는 lab-viewer.spec.ts 가 온전한 크로미움으로 본다.
+      await page.addInitScript(() => {
+        Reflect.deleteProperty(Element.prototype, "requestPointerLock");
+      });
       await page.goto("/lab/floorplan");
       await expect(page.locator("iframe")).toHaveCount(0);
       const models = page.getByRole("group", { name: "모델" });
