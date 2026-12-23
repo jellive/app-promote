@@ -5,6 +5,7 @@
 // 벽 자기 좌표에서 X = 벽을 따라, Y = 위, Z = -t(plan.mjs 의 t) 다.
 // 바깥벽 모서리의 안쪽 각이 90°보다 작으면 직사각형 벽이 모서리 밖으로 나가 정답과 어긋난다.
 import { DOOR_HEAD, WINDOW_HEAD, WINDOW_SILL, walls } from "./plan.mjs";
+import { CUT_HEIGHTS } from "./score.mjs";
 
 const M = 0.001;
 
@@ -285,7 +286,7 @@ function overlapped(solid, { s0, s1, holes }) {
 
 // 채점기가 자르는 바로 그 높이에서 나눠 쌓는다
 function stacked(solid) {
-  const cuts = [0.3, 1.2, 2.25].filter((y) => y > solid.y0 && y < solid.y1);
+  const cuts = CUT_HEIGHTS.filter((y) => y > solid.y0 && y < solid.y1);
   const ys = [solid.y0, ...cuts, solid.y1];
   return cuts.concat(solid.y1).map((y1, i) => ({ ...solid, y0: ys[i], y1 }));
 }

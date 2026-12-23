@@ -2,11 +2,41 @@
 // 메시의 개수·모양·이름이 아니라 잘린 선만 본다. 브라우저에서도 불리므로 Node·DOM API 를 쓰지 않는다.
 //
 // 길이는 m 이고 벽을 따라 잰 자리 s 만 plan.mjs 와 같은 mm 다.
-import { isSolid, pointOn, truthFaces, wallQuads, walls } from "./plan.mjs";
+import {
+  DOOR_HEAD,
+  WINDOW_HEAD,
+  WINDOW_SILL,
+  isSolid,
+  pointOn,
+  truthFaces,
+  wallQuads,
+  walls,
+} from "./plan.mjs";
 import { itemBoxes, sliceScene } from "./slice.mjs";
 
 const HEIGHTS = [0.3, 1.2, 2.25]; // 창턱 아래 · 문과 창 가운데 · 문과 창 위
 const [LOW, MID, HIGH] = HEIGHTS;
+// 문·창의 위아래 끝은 그 끝에서 위아래로 조금 떨어진 두 높이에서 본다. 이 높이들은 문·창 판정에만 쓴다.
+const EDGE = 100; // mm
+const above = (edge) => (edge + EDGE) / 1000;
+const below = (edge) => (edge - EDGE) / 1000;
+const EDGE_CUTS = {
+  door: { open: [below(DOOR_HEAD)], solid: [above(DOOR_HEAD)] },
+  window: {
+    open: [above(WINDOW_SILL), below(WINDOW_HEAD)],
+    solid: [below(WINDOW_SILL), above(WINDOW_HEAD)],
+  },
+};
+// 채점하며 자르는 모든 높이
+export const CUT_HEIGHTS = [
+  ...new Set([
+    ...HEIGHTS,
+    ...Object.values(EDGE_CUTS).flatMap(({ open, solid }) => [
+      ...open,
+      ...solid,
+    ]),
+  ]),
+].sort((p, q) => p - q);
 const TOLERANCE = 0.05;
 const SLACK = 1e-5; // 꼭짓점이 32비트 소수라 생기는 오차. 경계에 딱 걸린 값이 흔들리지 않게 한다
 const STEP = 0.02;
@@ -21,19 +51,26 @@ const MARGIN = 2; // 건물 둘레로 더 보는 폭. 집이 어긋나 삐져나
 const HINT_GAIN = 0.3;
 
 export function scoreScene(THREE, scene, plan) {
-  const cuts = HEIGHTS.map((h) => ({ h, ...sliceScene(THREE, scene, h) }));
+  const allCuts = CUT_HEIGHTS.map((h) => ({
+    h,
+    ...sliceScene(THREE, scene, h),
+  }));
+  const cuts = allCuts.filter(({ h }) => HEIGHTS.includes(h));
   const area = padded(boundsOf(outline(plan)), MARGIN);
   const thickest = Math.max(plan.outerThickness, plan.innerThickness) / 1000;
-  const nearWalls = new Map(
-    cuts.map((cut) => [
-      cut.h,
-      nearby(cut.walls, area, thickest / 2 + REACH + TOLERANCE),
-    ]),
-  );
-  const isBlocked = (wall, s, h) => {
+  const nearEach = (kind) =>
+    new Map(
+      allCuts.map((cut) => [
+        cut.h,
+        nearby(cut[kind], area, thickest / 2 + REACH + TOLERANCE),
+      ]),
+    );
+  const [nearWalls, nearGlass] = [nearEach("walls"), nearEach("glass")];
+  // 벽을 s 에서 가로지르는 선이 그 높이의 모델 선에 걸리는가
+  const isCrossed = (near) => (wall, s, h) => {
     const line = across(wall, s);
     const [x, z] = [(line[0] + line[2]) / 2, (line[1] + line[3]) / 2];
-    return nearWalls
+    return near
       .get(h)(x, z)
       .some((seg) => touches(seg, line));
   };
@@ -41,7 +78,7 @@ export function scoreScene(THREE, scene, plan) {
   const hit = hitRate(faces, nearWalls);
   return {
     walls: { hit, extra: extraRate(plan, cuts, area) },
-    openings: scoreOpenings(plan, isBlocked),
+    openings: scoreOpenings(plan, isCrossed(nearWalls), isCrossed(nearGlass)),
     furniture: scoreFurniture(plan, itemBoxes(THREE, scene)),
     walk: scoreWalk(plan, cuts, area),
     hint: hintOf(plan, cuts, area, faces, hit),
@@ -103,10 +140,10 @@ function truthEdges(plan, h) {
   });
 }
 
-function scoreOpenings(plan, isBlocked) {
+function scoreOpenings(plan, isBlocked, isGlazed) {
   const detail = plan.openings.map((o) => {
     const wall = walls(plan).find((w) => w.id === o.wall);
-    const reason = faultOf(plan, wall, o, isBlocked);
+    const reason = faultOf(plan, wall, o, isBlocked, isGlazed);
     return { id: o.id, ok: !reason, reason };
   });
   return {
@@ -120,7 +157,7 @@ function scoreOpenings(plan, isBlocked) {
   };
 }
 
-function faultOf(plan, wall, { kind, from, width }, isBlocked) {
+function faultOf(plan, wall, { kind, from, width }, isBlocked, isGlazed) {
   const to = from + width;
   const inside = [from + INSET, from + width / 2, to - INSET];
   // 바로 옆이 다른 개구부이거나, 선이 통째로 다른 벽 속에 있으면 정답도 막히지 않는다
@@ -130,11 +167,19 @@ function faultOf(plan, wall, { kind, from, width }, isBlocked) {
   const isDoor = kind === "door";
   const name = isDoor ? "문" : "창";
   const isClosed = (h) => inside.some((s) => isBlocked(wall, s, h));
+  const hasPane = (h) => inside.some((s) => isGlazed(wall, s, h));
   const hasGap = (h, places) => places.some((s) => !isBlocked(wall, s, h));
-  if (isClosed(MID) || (isDoor && isClosed(LOW))) return `${name}이 막혀 있다`;
+  const isShut = isDoor
+    ? [LOW, MID].some((h) => isClosed(h) || hasPane(h)) // 유리로 막아도 지나갈 수 없다
+    : isClosed(MID);
+  if (isShut) return `${name}이 막혀 있다`;
   if (!isDoor && hasGap(LOW, inside)) return "창 아래 벽이 없다";
   if (hasGap(HIGH, inside)) return `${name} 위 벽이 없다`;
   if (hasGap(MID, beside)) return `${name} 옆 벽이 없다`;
+  const { open, solid } = EDGE_CUTS[kind];
+  if (open.some(isClosed) || solid.some((h) => hasGap(h, inside))) {
+    return `${name} 높이가 다르다`;
+  }
   return null;
 }
 
@@ -186,11 +231,12 @@ function scoreFurniture(plan, boxes) {
 }
 
 // START 에서 걸어서 닿는 방의 수. 집이 없거나 딴 데 있어도 빈 땅을 걸어 만점이 되지 않게,
-// 건물 밖에서 물을 채워 물이 드는 방은 방으로 치지 않는다. 문으로 드는 물은 정답 문 자리를 막아 뺀다.
+// 건물 밖에서 물을 채워 물이 드는 방은 방으로 치지 않는다. 물은 모델의 벽만 막는다: 유리로만 두른 집은
+// 벽이 없는 집이다. 문으로 드는 물은 정답 문 자리를 막아 뺀다.
 function scoreWalk(plan, cuts, area) {
   const low = cuts.filter(({ h }) => h === LOW || h === MID);
-  const shell = low.flatMap((cut) => [...cut.walls, ...cut.glass]);
-  const items = low.flatMap((cut) => cut.items);
+  const shell = low.flatMap((cut) => cut.walls);
+  const others = low.flatMap((cut) => [...cut.glass, ...cut.items]);
   const [startX, startZ] = toScene(plan.start);
   const at = (i, j) => [startX + i * GRID, startZ + j * GRID];
   const first = (x, start) => Math.ceil((x - start) / GRID + SLACK);
@@ -224,7 +270,7 @@ function scoreWalk(plan, cuts, area) {
   // 모델에서 빠진 벽으로 질러가는 것은 걸어간 것이 아니므로 정답 벽 자리도 막는다
   const walked = flood(
     [[0, 0]],
-    [...shell, ...items],
+    [...shell, ...others],
     (x, z) => !isSolid(plan, x, z, LOW),
   );
   const border = [];

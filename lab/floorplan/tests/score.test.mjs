@@ -4,7 +4,7 @@ import { test } from "node:test";
 import * as THREE from "three";
 import { fixtures, house } from "../fixtures.mjs";
 import { parsePlan, truthFaces } from "../plan.mjs";
-import { scoreScene } from "../score.mjs";
+import { CUT_HEIGHTS, scoreScene } from "../score.mjs";
 
 const practice = parsePlan(
   JSON.parse(
@@ -69,6 +69,22 @@ test("만점의 모양", () => {
     walk: { reached: 3, total: 3 },
     hint: null,
   });
+});
+
+test("split-at-cuts 는 자르는 높이마다 이음매가 있다", () => {
+  assert.deepEqual(CUT_HEIGHTS, [0.3, 0.8, 1, 1.2, 2, 2.2, 2.25]);
+  const seams = [];
+  F["split-at-cuts"].traverse((mesh) => {
+    if (!mesh.isMesh || mesh.name) return;
+    const { y } = new THREE.Box3().setFromObject(mesh).max;
+    seams.push(y);
+  });
+  for (const h of CUT_HEIGHTS) {
+    assert.ok(
+      seams.some((y) => Math.abs(y - h) < 1e-6),
+      `${h}`,
+    );
+  }
 });
 
 test("같은 장면은 몇 번을 매겨도 같은 값", () => {
@@ -137,6 +153,7 @@ test("full-height-window: 바닥까지 뚫린 창은 틀림", () => {
   const s = S["full-height-window"];
   assert.deepEqual(wrongOf(s), ["win1"]);
   assert.match(s.openings.detail[3].reason, /아래/);
+  assert.deepEqual(s.walk, { reached: 2, total: 3 }); // 거실 바깥벽이 뚫렸다
 });
 
 test("opaque-pane: 이름 없는 불투명 판은 그 창을 막는다", () => {
@@ -337,6 +354,101 @@ test("문과 창은 폭과 위아래가 다 맞아야 한다", () => {
   assert.match(reasonOf("win1", { from: 0.35 }), /옆/);
 });
 
+test("문·창의 높이는 10cm 까지만 봐준다", () => {
+  const faultOf = (id, change) => {
+    const holes = (h) => (h.id === id ? { ...h, ...change(h) } : h);
+    const s = roomScore({ holes }).openings;
+    // 고친 것 말고는 틀리지 않는다
+    assert.ok(s.detail.every((d) => d.ok || d.id === id));
+    return s.detail.find((d) => d.id === id).reason;
+  };
+  const top = (by) => (h) => ({ top: h.top + by });
+  const bottom = (by) => (h) => ({ bottom: h.bottom + by });
+  for (const by of [-0.05, 0.05]) {
+    assert.equal(faultOf("d1", top(by)), null);
+    assert.equal(faultOf("win1", top(by)), null);
+    assert.equal(faultOf("win1", bottom(by)), null);
+  }
+  for (const by of [-0.15, 0.13]) {
+    assert.equal(faultOf("d1", top(by)), "문 높이가 다르다");
+    assert.equal(faultOf("win1", top(by)), "창 높이가 다르다");
+  }
+  for (const by of [-0.15, 0.15]) {
+    assert.equal(faultOf("win1", bottom(by)), "창 높이가 다르다");
+  }
+  // 0.15 높이면 2.25m 도 뚫려 있어 위 벽이 없는 것으로 먼저 걸린다
+  assert.equal(faultOf("d1", top(0.15)), "문 위 벽이 없다");
+  assert.equal(faultOf("win1", top(0.15)), "창 위 벽이 없다");
+
+  const low = () => ({ top: 1.25 });
+  assert.equal(faultOf("d1", low), "문 높이가 다르다");
+  const slit = () => ({ bottom: 0.35, top: 1.25 });
+  assert.equal(faultOf("win1", slit), "창 높이가 다르다");
+});
+
+test("문·창 판정에만 쓰는 높이의 물건은 다른 점수를 바꾸지 않는다", () => {
+  const scene = house(THREE, practice);
+  const beam = new THREE.Mesh(
+    new THREE.BoxGeometry(1, 0.1, 0.1),
+    new THREE.MeshBasicMaterial(),
+  );
+  beam.position.set(6, 1, -3.4);
+  scene.add(beam);
+  assert.deepEqual(scoreScene(THREE, scene, practice), S.boxes);
+});
+
+test("유리로 막은 문은 그 문만 틀린다", () => {
+  const glazed = (options, name) => {
+    const scene = house(THREE, room());
+    const pane = new THREE.Mesh(
+      new THREE.BoxGeometry(0.02, 2.1, 0.9),
+      new THREE.MeshBasicMaterial(options),
+    );
+    pane.name = name;
+    pane.position.set(2, 1.05, -1.55);
+    scene.add(pane);
+    return scoreScene(THREE, scene, room()).openings;
+  };
+  for (const pane of [
+    glazed({ transparent: true, opacity: 0.35 }, "glass_d1"),
+    glazed({ transparent: true, opacity: 0.35 }, ""),
+    glazed({}, "glass_d1"),
+  ]) {
+    assert.deepEqual(wrongOf({ openings: pane }), ["d1"]);
+    assert.equal(pane.detail[0].reason, "문이 막혀 있다");
+    assert.equal(pane.falseHoles, 0);
+  }
+});
+
+test("두께 5cm 문틀·창틀을 달아도 맞다", () => {
+  // 구멍마다 5cm 작은 구멍이 난 기둥을 겹쳐 세운다. 벽보다 2cm 씩 튀어나온다
+  const framed = (specs) =>
+    specs.flatMap((w) => [
+      w,
+      ...w.holes.map(({ from, to, bottom, top }) => ({
+        ...w,
+        s0: from,
+        s1: to,
+        lo: w.lo - 0.02,
+        hi: w.hi + 0.02,
+        holes: [
+          {
+            from: from + 0.05,
+            to: to - 0.05,
+            bottom: bottom && bottom + 0.05,
+            top: top - 0.05,
+          },
+        ],
+      })),
+    ]);
+  const s = scoreScene(
+    THREE,
+    house(THREE, practice, "boxes", { walls: framed }),
+    practice,
+  );
+  assert.deepEqual(s.openings, S.boxes.openings);
+});
+
 test("바로 옆에 다른 개구부나 모서리가 있어도 정답은 만점", () => {
   const s = roomScore(
     {},
@@ -471,16 +583,24 @@ test("걷기: 바깥벽이 뚫리면 그 방만 빠진다", () => {
   assert.equal(reachedWith("o5", 3.5, 4.2, 0.9), 3); // 창처럼 아래가 막혔다
 });
 
-test("걷기: 바닥까지 뚫린 창은 유리가 있으면 막힌 것이다", () => {
+test("걷기: 유리는 바깥벽을 대신하지 못한다", () => {
   const holes = (h) => (h.id === "win1" ? { ...h, bottom: 0 } : h);
-  const reachedWith = (glass) =>
-    scoreScene(
-      THREE,
-      house(THREE, practice, "boxes", { holes, glass }),
-      practice,
-    ).walk.reached;
-  assert.equal(reachedWith("both"), 3);
-  assert.equal(reachedWith("none"), 2);
+  for (const glass of ["both", "none"]) {
+    const scene = house(THREE, practice, "boxes", { holes, glass });
+    assert.equal(scoreScene(THREE, scene, practice).walk.reached, 2);
+  }
+  const clear = house(THREE, practice);
+  clear.traverse((mesh) => {
+    if (mesh.isMesh && !mesh.name.startsWith("item_")) {
+      mesh.material = new THREE.MeshBasicMaterial({
+        transparent: true,
+        opacity: 0.5,
+      });
+    }
+  });
+  const s = scoreScene(THREE, clear, practice);
+  assert.equal(s.walls.hit, 0);
+  assert.deepEqual(s.walk, { reached: 0, total: 3 });
 });
 
 test("걷기: 집이 건물 상자 밖으로 어긋나도 물은 뚫린 곳으로만 든다", () => {
