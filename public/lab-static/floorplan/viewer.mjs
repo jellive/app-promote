@@ -12,7 +12,9 @@ const RUN = /^[a-z0-9-]+\/[a-z0-9-]+\/[0-9]+$/;
 const EYE = 1.6; // m
 const BODY = 0.25; // m. 걷기 채점과 같은 몸 반지름과 자르는 높이
 const BODY_CUTS = [0.3, 1.2];
+const STRIDE = 0.1; // m. 몸 반지름보다 짧게 나눠 걸어야 벽을 건너뛰지 않는다
 const ROOF = 2.25; // m. 여기부터 위에만 있는 것은 위에서 볼 때 방을 가린다
+const NEARBY = 20; // m. 도면에서 이보다 먼 선(하늘 구, 넓은 땅)은 집으로 치지 않는다
 const SPEED = 1.8; // m/초
 const TURN = 1.6; // 라디안/초
 const DRAG = 0.005; // 라디안/px
@@ -73,19 +75,29 @@ async function open() {
 }
 
 function show(renderer, plan, made) {
-  const lines = BODY_CUTS.flatMap((h) =>
-    Object.values(sliceScene(THREE, made, h)).flat(),
-  );
+  const cuts = BODY_CUTS.map((h) => sliceScene(THREE, made, h));
+  const solids = cuts.flatMap((cut) => Object.values(cut).flat());
+  const { walls, glass } = cuts[1]; // 문도 창도 뚫려 있는 높이
   const world = made.isScene ? made : new THREE.Scene().add(made);
+  const { fog } = world;
   const roofs = roofsOf(world);
   if (!hasLight(world)) addLight(world);
-  const marks = truthLines(plan);
+
+  // 채점기가 보는 모델의 선(위에서 볼 때만)과 그 위에 겹치는 정답 선. 모델 장면과 섞이지 않게 따로 그린다.
+  const madeLines = [
+    createLines(0x000000, walls),
+    createLines(0x1f6bff, glass),
+  ];
+  const truth = createLines(0xff1f8f, truthLines(plan));
+  const marks = new THREE.Scene().add(...madeLines, truth);
+  marks.children.forEach((lines, i) => (lines.renderOrder = i));
+  truth.visible = false;
 
   const [x, z] = [plan.start[0] / 1000, -plan.start[1] / 1000];
-  const walker = createWalker(lines, x, z, openYaw(plan, x, z));
+  const walker = createWalker(solids, x, z, openYaw(plan, x, z));
   const eye = new THREE.PerspectiveCamera(65, 1, 0.1, 500);
   eye.rotation.order = "YXZ";
-  const sky = createSkyCamera(plan);
+  const sky = createSkyCamera(plan, [...walls, ...glass]);
   let isTop = false;
 
   function draw() {
@@ -98,7 +110,6 @@ function show(renderer, plan, made) {
     const camera = isTop ? sky : eye;
     renderer.autoClear = true;
     renderer.render(world, camera);
-    if (!marks.visible) return;
     renderer.autoClear = false; // 방 위에 겹친다
     renderer.render(marks, camera);
   }
@@ -110,6 +121,16 @@ function show(renderer, plan, made) {
     eye.fov = eye.aspect < 1 ? 80 : 65; // 세로 화면은 옆이 너무 좁아진다
     eye.updateProjectionMatrix();
     sky.fit(eye.aspect);
+    drawLines();
+  }
+  // 위에서 볼 때는 집이 크든 작든 같은 픽셀 굵기로 보인다
+  function drawLines() {
+    const pixel = (sky.top - sky.bottom) / Math.max(innerHeight, 1);
+    for (const lines of madeLines) {
+      lines.visible = isTop;
+      lines.setWidth(5 * pixel);
+    }
+    truth.setWidth(isTop ? 2 * pixel : 0.05);
   }
   fit();
   draw(); // 그리다 나는 오류도 "준비됨" 앞에서 걸린다
@@ -132,17 +153,21 @@ function show(renderer, plan, made) {
   resume();
 
   const setOverlay = (isOn) => {
-    marks.visible = isOn;
+    truth.visible = isOn;
     $("#overlay").setAttribute("aria-pressed", isOn);
   };
   const setView = (mode) => {
     isTop = mode === "top";
-    for (const roof of roofs) roof.visible = !isTop;
+    input.release();
+    drawLines();
+    // visible 을 끄면 천장에 매단 빛까지 꺼진다
+    for (const { mesh, mask } of roofs) mesh.layers.mask = isTop ? 0 : mask;
+    world.fog = isTop ? null : fog;
     if (isTop) document.exitPointerLock?.();
     document.body.dataset.view = mode;
     $("#top").setAttribute("aria-pressed", isTop);
   };
-  $("#overlay").onclick = () => setOverlay(!marks.visible);
+  $("#overlay").onclick = () => setOverlay(!truth.visible);
   $("#top").onclick = () => setView(isTop ? "walk" : "top");
   addEventListener("message", ({ source, data }) => {
     if (source !== parent) return;
@@ -183,44 +208,85 @@ function addLight(world) {
 }
 
 function roofsOf(world) {
+  const box = new THREE.Box3();
   const roofs = [];
-  world.traverse((object) => {
-    if (!object.isMesh || !object.visible) return;
-    if (new THREE.Box3().setFromObject(object).min.y >= ROOF) {
-      roofs.push(object);
-    }
+  world.traverse((mesh) => {
+    if (!mesh.isMesh || !mesh.visible) return;
+    // 매달린 자식은 재지 않는다. 전등 줄은 방 안까지 내려온다.
+    const shape = mesh.boundingBox === undefined ? mesh.geometry : mesh;
+    shape.computeBoundingBox();
+    box.copy(shape.boundingBox).applyMatrix4(mesh.matrixWorld);
+    if (box.min.y >= ROOF) roofs.push({ mesh, mask: mesh.layers.mask });
   });
   return roofs;
 }
 
-// 정답 벽이 바닥에 닿는 겉면을 따라 까는 띠. 모델이 옮기거나 뒤집은 장면과 섞이지 않게 따로 그린다.
+// 정답 벽을 1.2m 에서 자른 겉면과 가구의 둘레
 function truthLines(plan) {
-  const points = truthFaces(plan, BODY_CUTS[0]);
-  const lines = new THREE.InstancedMesh(
-    new THREE.PlaneGeometry(0.05, 0.05).rotateX(-Math.PI / 2),
-    new THREE.MeshBasicMaterial({ color: 0xff1f8f, depthTest: false }),
-    points.length,
-  );
-  const place = new THREE.Matrix4();
-  points.forEach(({ x, z }, i) =>
-    lines.setMatrixAt(i, place.makeTranslation(x, 0.02, z)),
-  );
-  const marks = new THREE.Scene().add(lines);
-  marks.visible = false;
-  return marks;
+  const lines = [];
+  // 겉면은 2cm 안쪽 간격의 점들이다. 이웃한 점끼리 이으면 문·창 자리만 끊긴다.
+  // 곧게 이어지는 동안은 선 하나를 늘린다. 점마다 선을 두면 수천 개라 GPU 없는 컴퓨터에서 느리다.
+  for (const { x, z } of truthFaces(plan, BODY_CUTS[1])) {
+    const [x1, z1, x2, z2] = lines.at(-1) ?? [];
+    const isNext = Math.hypot(x - x2, z - z2) < 0.021;
+    const bend = (x2 - x1) * (z - z1) - (z2 - z1) * (x - x1);
+    if (!isNext) lines.push([x, z, x, z]);
+    else if (Math.abs(bend) < 1e-6) lines.splice(-1, 1, [x1, z1, x, z]);
+    else lines.push([x2, z2, x, z]);
+  }
+  for (const item of plan.furniture) {
+    const [x1, z1] = [item.x / 1000, -item.y / 1000];
+    const [x2, z2] = [x1 + item.w / 1000, z1 - item.d / 1000];
+    lines.push([x1, z1, x2, z1], [x2, z1, x2, z2]);
+    lines.push([x2, z2, x1, z2], [x1, z2, x1, z1]);
+  }
+  return lines;
 }
 
-// 도면과 같은 방향으로 곧장 내려다보는 카메라
-function createSkyCamera(plan) {
-  const [width, depth] = [0, 1].map(
-    (k) => Math.max(...plan.outer.map((p) => p[k])) / 1000,
+// 선 [x1, z1, x2, z2] 마다 바닥에 띠를 하나 깐다. 앞에 있는 것에 가려지지 않는다.
+function createLines(color, lines) {
+  const strips = new THREE.InstancedMesh(
+    new THREE.PlaneGeometry().rotateX(-Math.PI / 2),
+    new THREE.MeshBasicMaterial({ color, depthTest: false }),
+    lines.length,
   );
-  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
+  strips.frustumCulled = false;
+  const strip = new THREE.Object3D();
+  strips.setWidth = (width) => {
+    lines.forEach(([x1, z1, x2, z2], i) => {
+      strip.position.set((x1 + x2) / 2, 0.02, (z1 + z2) / 2);
+      strip.rotation.y = Math.atan2(z1 - z2, x2 - x1);
+      strip.scale.set(Math.hypot(x2 - x1, z2 - z1) + width, 1, width);
+      strip.updateMatrix();
+      strips.setMatrixAt(i, strip.matrix);
+    });
+    strips.instanceMatrix.needsUpdate = true;
+  };
+  return strips;
+}
+
+// 도면과 같은 방향으로 곧장 내려다보는 카메라. 모델이 도면 밖에 지은 집(lines)까지 화면에 담는다.
+function createSkyCamera(plan, lines) {
+  const plot = new THREE.Box2().setFromPoints(
+    plan.outer.map(([x, y]) => new THREE.Vector2(x / 1000, -y / 1000)),
+  );
+  const view = plot.clone();
+  for (const [x1, z1, x2, z2] of lines) {
+    const ends = [new THREE.Vector2(x1, z1), new THREE.Vector2(x2, z2)];
+    if (ends.every((end) => plot.distanceToPoint(end) <= NEARBY)) {
+      ends.forEach((end) => view.expandByPoint(end));
+    }
+  }
+  const [width, depth] = view.getSize(new THREE.Vector2());
+  const [x, z] = view.getCenter(new THREE.Vector2());
+  // 천장 바로 위까지는 자르고 본다. 벽과 한 덩어리인 천장이 방을 가리지 않는다.
+  const near = 50 - plan.ceiling / 1000 - 0.01;
+  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, near, 100);
   camera.up.set(0, 0, -1);
-  camera.position.set(width / 2, 50, -depth / 2);
-  camera.lookAt(width / 2, 0, -depth / 2);
+  camera.position.set(x, 50, z);
+  camera.lookAt(x, 0, z);
   camera.fit = (aspect) => {
-    const half = Math.max(depth, width / aspect) / 2 + 0.6;
+    const half = Math.max(depth + 1.2, (width + 1.2) / aspect) / 2;
     camera.top = half;
     camera.bottom = -half;
     camera.right = half * aspect;
@@ -297,6 +363,12 @@ function createWalker(lines, x, z, yaw) {
       (cos * right - sin * forward) / length,
       (-sin * right - cos * forward) / length,
     ];
+    for (let left = distance; left > 0; left -= STRIDE) {
+      step(toX, toZ, Math.min(left, STRIDE));
+    }
+  }
+
+  function step(toX, toZ, distance) {
     let x = walker.x + toX * distance;
     let z = walker.z + toZ * distance;
     // 닿은 선에서 몸 반지름만큼 밀어내면 비스듬한 벽도 타고 미끄러진다. 구석에서는 선 둘을 번갈아 밀어낸다.
@@ -333,6 +405,7 @@ function listen(walker, isWalking) {
   addEventListener("blur", release);
 
   canvas.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0) return;
     // iframe 은 눌러도 저절로 키보드를 받지 않는 브라우저가 있다
     window.focus();
     canvas.focus({ preventScroll: true });
@@ -343,6 +416,9 @@ function listen(walker, isWalking) {
   addEventListener("pointermove", (event) => {
     if (document.pointerLockElement) {
       walker.look(-event.movementX * MOUSE, -event.movementY * MOUSE);
+    } else if (!(event.buttons & 1)) {
+      // iframe 밖에서 놓으면 pointerup 이 오지 않는다
+      drop(event.pointerId);
     } else if (drag?.pointerId === event.pointerId) {
       const [dx, dy] = [event.clientX - drag.x, event.clientY - drag.y];
       walker.look(dx * DRAG, dy * DRAG); // 잡아끈 자리가 손을 따라온다
@@ -352,10 +428,9 @@ function listen(walker, isWalking) {
     }
   });
   const lift = ({ type, pointerId, pointerType }) => {
-    held.delete(pointerId);
-    if (drag?.pointerId !== pointerId) return;
-    const isClick = type === "pointerup" && drag.length < 4;
-    drag = null;
+    const isClick =
+      type === "pointerup" && drag?.pointerId === pointerId && drag.length < 4;
+    drop(pointerId);
     // 거절되면(허락 안 한 iframe, 지원 안 하는 브라우저) 끌어서 보면 된다
     if (isClick && pointerType === "mouse") {
       canvas.requestPointerLock?.()?.catch(() => {});
@@ -366,13 +441,18 @@ function listen(walker, isWalking) {
 
   for (const button of document.querySelectorAll("#pad button")) {
     const { key } = button.dataset;
-    button.addEventListener("pointerdown", ({ pointerId }) =>
-      held.set(pointerId, key),
-    );
+    button.addEventListener("pointerdown", (event) => {
+      if (event.button === 0) held.set(event.pointerId, key);
+    });
     // 키보드나 화면 읽기 프로그램으로 누르면 한 걸음
     button.addEventListener("click", ({ detail }) => {
       if (detail === 0) walker.walk(...STEPS[key], 0.4);
     });
+  }
+
+  function drop(pointerId) {
+    held.delete(pointerId);
+    if (drag?.pointerId === pointerId) drag = null;
   }
 
   function release() {

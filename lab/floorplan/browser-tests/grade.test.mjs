@@ -173,8 +173,9 @@ test("장면은 어떤 길로도 밖에 요청하지 못한다", async () => {
   await Promise.all([once(server, "listening"), once(stun, "listening")]);
 
   const host = `127.0.0.1:${server.address().port}`;
-  const code = `
-    const at = (path) => "http://${host}/" + path;
+  const at = `const at = (path) => "http://${host}/" + path;`;
+  const requests = `
+    ${at}
     const tag = (name, props) =>
       document.head.append(Object.assign(document.createElement(name), props));
     const ways = [
@@ -194,10 +195,12 @@ test("장면은 어떤 길로도 밖에 요청하지 못한다", async () => {
         peer.createDataChannel("x");
         peer.createOffer().then((offer) => peer.setLocalDescription(offer));
       },
-      () => setTimeout(() => (location.href = at("navigate")), 300),
     ];
-    for (const way of ways) try { way(); } catch {}
-    // 다 나갈 때까지 채점이 끝나지 않게 붙든다
+    for (const way of ways) try { way(); } catch {}`;
+  // 페이지를 떠나면 다른 요청이 끊기므로 따로 본다
+  const navigate = `${at} location.href = at("navigate");`;
+  // 다 나갈 때까지 채점이 끝나지 않게 붙든다
+  const hold = `
     await new Promise((done) => setTimeout(done, 1500));
     export const createScene = (THREE) => new THREE.Scene();`;
   // 내 컴퓨터로 가는 요청은 크로미움이 따로 막으므로, 그 보호를 꺼야 채점기가 막은 것인지 보인다
@@ -212,17 +215,25 @@ test("장면은 어떤 길로도 밖에 요청하지 못한다", async () => {
       route.fulfill({ contentType: "text/html", body: "<!doctype html>" }),
     );
     await page.goto("https://lab.invalid/");
-    await page.addScriptTag({ type: "module", content: code });
-    await sleep(1500);
+    // 막지 않으면 다 샌다. 느린 컴퓨터에서는 늦게 온다.
+    const arrive = async (count) => {
+      for (let i = 0; i < 100 && hits.size < count; i++) await sleep(100);
+      assert.equal(hits.size, count, `막지 않으면 새는 길: ${[...hits]}`);
+    };
+    await page.addScriptTag({ type: "module", content: requests });
+    await arrive(11);
+    await page.addScriptTag({ type: "module", content: navigate });
+    await arrive(12);
     await bare.close();
-    assert.equal(hits.size, 12, `막지 않으면 새는 길: ${[...hits]}`);
 
     hits.clear();
     const guarded = await chromium.launch({
       ...LAUNCH,
       args: [...LAUNCH.args, open],
     });
-    await gradeFile(guarded, PLAN, sceneFile(code));
+    for (const way of [requests, navigate]) {
+      await gradeFile(guarded, PLAN, sceneFile(way + hold));
+    }
     await guarded.close();
     assert.deepEqual([...hits], []);
   } finally {
