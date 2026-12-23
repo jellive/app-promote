@@ -1,0 +1,35 @@
+{
+  "model": "gemini-4-neon",
+  "cli": "agy",
+  "cliVersion": "1.6.3",
+  "args": [
+    "-p",
+    "{{PROMPT}}",
+    "--add-dir",
+    "{{PNG}}",
+    "--disable-slash-commands",
+    "--settings",
+    "{\"permissions\":{\"deny\":[\"command(*)\",\"write_file(*)\",\"read_url(*)\",\"execute_url(*)\",\"mcp(*)\"]}}",
+    "--output-format",
+    "stream-json",
+    "--print-timeout",
+    "20m",
+    "--model",
+    "gemini-4-neon-high"
+  ],
+  "startedAt": "2026-12-23T15:08:25.896Z",
+  "ms": 543044,
+  "exitCode": 0,
+  "status": "ok",
+  "reason": null,
+  "usage": {
+    "input_tokens": 21906,
+    "output_tokens": 83247,
+    "thinking_tokens": 71472,
+    "cache_read_tokens": 18280,
+    "total_tokens": 105153
+  },
+  "tools": [
+    "read_file"
+  ]
+}

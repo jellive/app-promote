@@ -11,6 +11,7 @@ const navItems = [
   { label: "Projects", href: "#projects" },
   { label: "Skills", href: "#skills" },
   { label: "About", href: "#about" },
+  { label: "Lab", href: "/lab/floorplan" },
   { label: "Blog", href: "https://blog.jell.kr", external: true },
   { label: "Contact", href: "#contact" },
 ];

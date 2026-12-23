@@ -1,4 +1,5 @@
 import bundleAnalyzer from "@next/bundle-analyzer";
+import { LAB_HEADERS } from "./lab/floorplan/headers.mjs";
 
 const withBundleAnalyzer = bundleAnalyzer({
   enabled: process.env.ANALYZE === "true",
@@ -44,6 +45,21 @@ const nextConfig = {
             key: "Cache-Control",
             value: "public, max-age=31536000, immutable",
           },
+        ],
+      },
+      {
+        // `:path*` 는 하위 경로가 없는 주소도 잡는다. 페이지 /lab/* 이 격리되지 않게 정적 파일은 /lab-static/ 에 둔다.
+        source: "/lab-static/:path*",
+        headers: Object.entries(LAB_HEADERS).map(([key, value]) => ({
+          key,
+          value,
+        })),
+      },
+      {
+        // 3D 화면(iframe) 안의 모델 코드가 자기 화면을 바깥 주소로 옮기지 못하게 한다
+        source: "/lab/:path*",
+        headers: [
+          { key: "Content-Security-Policy", value: "frame-src 'self'" },
         ],
       },
     ];

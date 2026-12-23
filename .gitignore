@@ -75,3 +75,6 @@ prd.txt
 .taskmaster
 .claude
 internal-docs
+
+# 모델 CLI 의 원본 출력. 홈 경로가 들어갈 수 있다
+/lab/floorplan/raw/

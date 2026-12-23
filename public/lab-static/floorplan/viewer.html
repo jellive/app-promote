@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>3D 방 | 모델 시험실</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      [hidden],
+      body:not([data-state="ready"]) :is(#bar, #pad),
+      body[data-view="top"] :is(#hint, #pad) {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+        height: 100vh;
+        overflow: hidden;
+        overscroll-behavior: none;
+        background: #e9ebee;
+        color: #0d0d0d;
+        font: 700 14px/1.4 ui-monospace, Menlo, Consolas, monospace;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+      }
+      canvas {
+        position: fixed;
+        inset: 0;
+        touch-action: none;
+      }
+      :focus-visible {
+        outline: 4px solid #2f7bf5;
+        outline-offset: 2px;
+      }
+      canvas:focus-visible {
+        outline-offset: -4px;
+      }
+      #status {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        gap: 8px;
+        padding: 24px;
+        text-align: center;
+        overflow-wrap: anywhere;
+      }
+      #reason {
+        max-width: 60ch;
+        font-weight: 400;
+      }
+      #bar {
+        position: fixed;
+        inset: 12px 12px auto;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 8px;
+        pointer-events: none;
+      }
+      #hint {
+        margin: 0;
+        padding: 6px 10px;
+        background: #fff;
+        border: 3px solid;
+      }
+      #tools {
+        display: flex;
+        gap: 8px;
+        margin-left: auto;
+      }
+      button {
+        min-height: 44px;
+        padding: 0 14px;
+        border: 3px solid #0d0d0d;
+        border-radius: 0;
+        background: #fff;
+        color: #0d0d0d;
+        font: inherit;
+        pointer-events: auto;
+        touch-action: none;
+        cursor: pointer;
+      }
+      button:active,
+      button[aria-pressed="true"] {
+        background: #0d0d0d;
+        color: #fff;
+      }
+      #pad,
+      .touch {
+        display: none;
+      }
+      @media (any-pointer: coarse) {
+        #pad {
+          display: grid;
+        }
+        .touch {
+          display: inline;
+        }
+        .mouse {
+          display: none;
+        }
+      }
+      #pad {
+        position: fixed;
+        left: calc(16px + env(safe-area-inset-left));
+        bottom: calc(16px + env(safe-area-inset-bottom));
+        grid-template: repeat(2, 52px) / repeat(3, 52px);
+        gap: 6px;
+      }
+      #pad button {
+        padding: 0;
+        font-size: 20px;
+      }
+      #pad button:first-child {
+        grid-area: 1 / 2;
+      }
+      #pad button:not(:first-child) {
+        grid-row: 2;
+      }
+    </style>
+    <script type="module" src="./viewer.mjs"></script>
+  </head>
+  <body data-state="loading" data-view="walk">
+    <canvas
+      tabindex="0"
+      role="application"
+      aria-label="3D 방. W A S D 와 위아래 화살표로 걷고 좌우 화살표로 돈다"
+    ></canvas>
+    <div id="status" role="status">
+      <span id="message">방을 불러오는 중</span>
+      <span id="reason"></span>
+    </div>
+    <div id="bar">
+      <p id="hint">
+        <span class="mouse">WASD 걷기 · ←→ 돌기 · 눌러서 둘러보기(Esc 로 끝)</span>
+        <span class="touch">왼쪽 아래 단추로 걷기 · 끌어서 둘러보기</span>
+      </p>
+      <div id="tools" hidden>
+        <button type="button" id="top" aria-pressed="false">위에서 보기</button>
+        <button type="button" id="overlay" aria-pressed="false">정답 선</button>
+      </div>
+    </div>
+    <div id="pad" role="group" aria-label="걷기">
+      <button type="button" data-key="KeyW" aria-label="앞으로">↑</button>
+      <button type="button" data-key="KeyA" aria-label="왼쪽으로">←</button>
+      <button type="button" data-key="KeyS" aria-label="뒤로">↓</button>
+      <button type="button" data-key="KeyD" aria-label="오른쪽으로">→</button>
+    </div>
+    <noscript>이 화면은 자바스크립트가 있어야 보입니다.</noscript>
+  </body>
+</html>
