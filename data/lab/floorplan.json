@@ -1,0 +1,826 @@
+{
+  "frozenCommit": "0d43081b6bdc7179d7800f602e4973ec41f1f089",
+  "ranAt": "2026-12-23T15:08:25.888Z",
+  "lastRanAt": "2026-12-23T16:13:49.821Z",
+  "rules": {
+    "tolerance": 0.05,
+    "heights": [
+      0.3,
+      1.2,
+      2.25
+    ],
+    "furnitureMinIou": 0.5
+  },
+  "plans": [
+    {
+      "id": "a",
+      "measured": true,
+      "width": 1600,
+      "height": 1475,
+      "openings": 11,
+      "furniture": 11,
+      "rooms": 6,
+      "top": true
+    },
+    {
+      "id": "b",
+      "measured": true,
+      "width": 1600,
+      "height": 1154,
+      "openings": 12,
+      "furniture": 12,
+      "rooms": 7,
+      "top": true
+    },
+    {
+      "id": "c",
+      "measured": true,
+      "width": 1600,
+      "height": 1578,
+      "openings": 12,
+      "furniture": 11,
+      "rooms": 7,
+      "top": true
+    }
+  ],
+  "models": [
+    {
+      "id": "opus-5-6",
+      "label": "Opus 5.6",
+      "vendor": "Anthropic",
+      "reference": false,
+      "cli": "claude",
+      "effort": "high"
+    },
+    {
+      "id": "opus-5-5",
+      "label": "Opus 5.5",
+      "vendor": "Anthropic",
+      "reference": false,
+      "cli": "claude",
+      "effort": "high"
+    },
+    {
+      "id": "gpt-6-3-astra",
+      "label": "GPT-6.3 Astra",
+      "vendor": "OpenAI",
+      "reference": true,
+      "cli": "codex",
+      "effort": "high"
+    },
+    {
+      "id": "gemini-4-neon",
+      "label": "Gemini 4 Neon",
+      "vendor": "Google",
+      "reference": true,
+      "cli": "agy",
+      "effort": "high"
+    }
+  ],
+  "runs": [
+    {
+      "plan": "a",
+      "model": "gemini-4-neon",
+      "n": 1,
+      "status": "ok",
+      "reason": null,
+      "score": {
+        "walls": {
+          "hit": 0.9971838918614475,
+          "extra": 0.0016800557120727497,
+          "gap": 0
+        },
+        "openings": {
+          "ok": 10,
+          "total": 11,
+          "falseHoles": 0
+        },
+        "furniture": {
+          "ok": 11,
+          "total": 11
+        },
+        "walk": {
+          "reached": 6,
+          "total": 6
+        },
+        "hint": null
+      },
+      "ms": 543044,
+      "top": true,
+      "rerun": null
+    },
+    {
+      "plan": "a",
+      "model": "gemini-4-neon",
+      "n": 2,
+      "status": "ok",
+      "reason": null,
+      "score": {
+        "walls": {
+          "hit": 0.9392847085328077,
+          "extra": 0.030357059461772768,
+          "gap": 0.006
+        },
+        "openings": {
+          "ok": 10,
+          "total": 11,
+          "falseHoles": 0
+        },
+        "furniture": {
+          "ok": 11,
+          "total": 11
+        },
+        "walk": {
+          "reached": 6,
+          "total": 6
+        },
+        "hint": null
+      },
+      "ms": 640498,
+      "top": true,
+      "rerun": null
+    },
+    {
+      "plan": "a",
+      "model": "gpt-6-3-astra",
+      "n": 1,
+      "status": "ok",
+      "reason": null,
+      "score": {
+        "walls": {
+          "hit": 1,
+          "extra": 0,
+          "gap": 0
+        },
+        "openings": {
+          "ok": 11,
+          "total": 11,
+          "falseHoles": 0
+        },
+        "furniture": {
+          "ok": 11,
+          "total": 11
+        },
+        "walk": {
+          "reached": 6,
+          "total": 6
+        },
+        "hint": null
+      },
+      "ms": 254000,
+      "top": true,
+      "rerun": null
+    },
+    {
+      "plan": "a",
+      "model": "gpt-6-3-astra",
+      "n": 2,
+      "status": "ok",
+      "reason": null,
+      "score": {
+        "walls": {
+          "hit": 1,
+          "extra": 0,
+          "gap": 0
+        },
+        "openings": {
+          "ok": 11,
+          "total": 11,
+          "falseHoles": 0
+        },
+        "furniture": {
+          "ok": 11,
+          "total": 11
+        },
+        "walk": {
+          "reached": 6,
+          "total": 6
+        },
+        "hint": null
+      },
+      "ms": 214035,
+      "top": true,
+      "rerun": "사용 한도"
+    },
+    {
+      "plan": "a",
+      "model": "opus-5-5",
+      "n": 1,
+      "status": "ok",
+      "reason": null,
+      "score": {
+        "walls": {
+          "hit": 1,
+          "extra": 0,
+          "gap": 0
+        },
+        "openings": {
+          "ok": 11,
+          "total": 11,
+          "falseHoles": 0
+        },
+        "furniture": {
+          "ok": 11,
+          "total": 11
+        },
+        "walk": {
+          "reached": 6,
+          "total": 6
+        },
+        "hint": null
+      },
+      "ms": 108948,
+      "top": true,
+      "rerun": null
+    },
+    {
+      "plan": "a",
+      "model": "opus-5-5",
+      "n": 2,
+      "status": "ok",
+      "reason": null,
+      "score": {
+        "walls": {
+          "hit": 1,
+          "extra": 0,
+          "gap": 0
+        },
+        "openings": {
+          "ok": 11,
+          "total": 11,
+          "falseHoles": 0
+        },
+        "furniture": {
+          "ok": 11,
+          "total": 11
+        },
+        "walk": {
+          "reached": 6,
+          "total": 6
+        },
+        "hint": null
+      },
+      "ms": 116264,
+      "top": true,
+      "rerun": null
+    },
+    {
+      "plan": "a",
+      "model": "opus-5-6",
+      "n": 1,
+      "status": "ok",
+      "reason": null,
+      "score": {
+        "walls": {
+          "hit": 1,
+          "extra": 0,
+          "gap": 0
+        },
+        "openings": {
+          "ok": 11,
+          "total": 11,
+          "falseHoles": 0
+        },
+        "furniture": {
+          "ok": 11,
+          "total": 11
+        },
+        "walk": {
+          "reached": 6,
+          "total": 6
+        },
+        "hint": null
+      },
+      "ms": 113102,
+      "top": true,
+      "rerun": null
+    },
+    {
+      "plan": "a",
+      "model": "opus-5-6",
+      "n": 2,
+      "status": "ok",
+      "reason": null,
+      "score": {
+        "walls": {
+          "hit": 1,
+          "extra": 0,
+          "gap": 0
+        },
+        "openings": {
+          "ok": 11,
+          "total": 11,
+          "falseHoles": 0
+        },
+        "furniture": {
+          "ok": 11,
+          "total": 11
+        },
+        "walk": {
+          "reached": 6,
+          "total": 6
+        },
+        "hint": null
+      },
+      "ms": 116329,
+      "top": true,
+      "rerun": null
+    },
+    {
+      "plan": "b",
+      "model": "gemini-4-neon",
+      "n": 1,
+      "status": "ok",
+      "reason": null,
+      "score": {
+        "walls": {
+          "hit": 0.994198694706309,
+          "extra": 0.0017172860708049682,
+          "gap": 0.002
+        },
+        "openings": {
+          "ok": 11,
+          "total": 12,
+          "falseHoles": 0
+        },
+        "furniture": {
+          "ok": 12,
+          "total": 12
+        },
+        "walk": {
+          "reached": 7,
+          "total": 7
+        },
+        "hint": null
+      },
+      "ms": 609815,
+      "top": true,
+      "rerun": null
+    },
+    {
+      "plan": "b",
+      "model": "gemini-4-neon",
+      "n": 2,
+      "status": "ok",
+      "reason": null,
+      "score": {
+        "walls": {
+          "hit": 0.9934735315445975,
+          "extra": 0.00293447988115717,
+          "gap": 0.001
+        },
+        "openings": {
+          "ok": 10,
+          "total": 12,
+          "falseHoles": 0
+        },
+        "furniture": {
+          "ok": 12,
+          "total": 12
+        },
+        "walk": {
+          "reached": 7,
+          "total": 7
+        },
+        "hint": null
+      },
+      "ms": 584367,
+      "top": true,
+      "rerun": null
+    },
+    {
+      "plan": "b",
+      "model": "gpt-6-3-astra",
+      "n": 1,
+      "status": "ok",
+      "reason": null,
+      "score": {
+        "walls": {
+          "hit": 1,
+          "extra": 0,
+          "gap": 0
+        },
+        "openings": {
+          "ok": 12,
+          "total": 12,
+          "falseHoles": 0
+        },
+        "furniture": {
+          "ok": 12,
+          "total": 12
+        },
+        "walk": {
+          "reached": 7,
+          "total": 7
+        },
+        "hint": null
+      },
+      "ms": 222671,
+      "top": true,
+      "rerun": "사용 한도"
+    },
+    {
+      "plan": "b",
+      "model": "gpt-6-3-astra",
+      "n": 2,
+      "status": "ok",
+      "reason": null,
+      "score": {
+        "walls": {
+          "hit": 1,
+          "extra": 0,
+          "gap": 0
+        },
+        "openings": {
+          "ok": 12,
+          "total": 12,
+          "falseHoles": 0
+        },
+        "furniture": {
+          "ok": 12,
+          "total": 12
+        },
+        "walk": {
+          "reached": 7,
+          "total": 7
+        },
+        "hint": null
+      },
+      "ms": 331069,
+      "top": true,
+      "rerun": "사용 한도"
+    },
+    {
+      "plan": "b",
+      "model": "opus-5-5",
+      "n": 1,
+      "status": "ok",
+      "reason": null,
+      "score": {
+        "walls": {
+          "hit": 1,
+          "extra": 0,
+          "gap": 0.001
+        },
+        "openings": {
+          "ok": 12,
+          "total": 12,
+          "falseHoles": 0
+        },
+        "furniture": {
+          "ok": 12,
+          "total": 12
+        },
+        "walk": {
+          "reached": 7,
+          "total": 7
+        },
+        "hint": null
+      },
+      "ms": 107383,
+      "top": true,
+      "rerun": null
+    },
+    {
+      "plan": "b",
+      "model": "opus-5-5",
+      "n": 2,
+      "status": "ok",
+      "reason": null,
+      "score": {
+        "walls": {
+          "hit": 1,
+          "extra": 0,
+          "gap": 0
+        },
+        "openings": {
+          "ok": 12,
+          "total": 12,
+          "falseHoles": 0
+        },
+        "furniture": {
+          "ok": 12,
+          "total": 12
+        },
+        "walk": {
+          "reached": 7,
+          "total": 7
+        },
+        "hint": null
+      },
+      "ms": 129216,
+      "top": true,
+      "rerun": null
+    },
+    {
+      "plan": "b",
+      "model": "opus-5-6",
+      "n": 1,
+      "status": "ok",
+      "reason": null,
+      "score": {
+        "walls": {
+          "hit": 1,
+          "extra": 0,
+          "gap": 0
+        },
+        "openings": {
+          "ok": 12,
+          "total": 12,
+          "falseHoles": 0
+        },
+        "furniture": {
+          "ok": 12,
+          "total": 12
+        },
+        "walk": {
+          "reached": 7,
+          "total": 7
+        },
+        "hint": null
+      },
+      "ms": 118265,
+      "top": true,
+      "rerun": null
+    },
+    {
+      "plan": "b",
+      "model": "opus-5-6",
+      "n": 2,
+      "status": "ok",
+      "reason": null,
+      "score": {
+        "walls": {
+          "hit": 1,
+          "extra": 0,
+          "gap": 0
+        },
+        "openings": {
+          "ok": 12,
+          "total": 12,
+          "falseHoles": 0
+        },
+        "furniture": {
+          "ok": 12,
+          "total": 12
+        },
+        "walk": {
+          "reached": 7,
+          "total": 7
+        },
+        "hint": null
+      },
+      "ms": 130019,
+      "top": true,
+      "rerun": null
+    },
+    {
+      "plan": "c",
+      "model": "gemini-4-neon",
+      "n": 1,
+      "status": "ok",
+      "reason": null,
+      "score": {
+        "walls": {
+          "hit": 0.998095924248662,
+          "extra": 0,
+          "gap": 0
+        },
+        "openings": {
+          "ok": 11,
+          "total": 12,
+          "falseHoles": 0
+        },
+        "furniture": {
+          "ok": 11,
+          "total": 11
+        },
+        "walk": {
+          "reached": 7,
+          "total": 7
+        },
+        "hint": null
+      },
+      "ms": 544969,
+      "top": true,
+      "rerun": null
+    },
+    {
+      "plan": "c",
+      "model": "gemini-4-neon",
+      "n": 2,
+      "status": "ok",
+      "reason": null,
+      "score": {
+        "walls": {
+          "hit": 0.9971696171263894,
+          "extra": 0.0006737088364725474,
+          "gap": 0
+        },
+        "openings": {
+          "ok": 11,
+          "total": 12,
+          "falseHoles": 0
+        },
+        "furniture": {
+          "ok": 11,
+          "total": 11
+        },
+        "walk": {
+          "reached": 7,
+          "total": 7
+        },
+        "hint": null
+      },
+      "ms": 552506,
+      "top": true,
+      "rerun": null
+    },
+    {
+      "plan": "c",
+      "model": "gpt-6-3-astra",
+      "n": 1,
+      "status": "ok",
+      "reason": null,
+      "score": {
+        "walls": {
+          "hit": 1,
+          "extra": 0,
+          "gap": 0
+        },
+        "openings": {
+          "ok": 12,
+          "total": 12,
+          "falseHoles": 0
+        },
+        "furniture": {
+          "ok": 11,
+          "total": 11
+        },
+        "walk": {
+          "reached": 7,
+          "total": 7
+        },
+        "hint": null
+      },
+      "ms": 274824,
+      "top": true,
+      "rerun": null
+    },
+    {
+      "plan": "c",
+      "model": "gpt-6-3-astra",
+      "n": 2,
+      "status": "ok",
+      "reason": null,
+      "score": {
+        "walls": {
+          "hit": 1,
+          "extra": 0,
+          "gap": 0
+        },
+        "openings": {
+          "ok": 12,
+          "total": 12,
+          "falseHoles": 0
+        },
+        "furniture": {
+          "ok": 11,
+          "total": 11
+        },
+        "walk": {
+          "reached": 7,
+          "total": 7
+        },
+        "hint": null
+      },
+      "ms": 228056,
+      "top": true,
+      "rerun": null
+    },
+    {
+      "plan": "c",
+      "model": "opus-5-5",
+      "n": 1,
+      "status": "ok",
+      "reason": null,
+      "score": {
+        "walls": {
+          "hit": 1,
+          "extra": 0.00006817870038866622,
+          "gap": 0
+        },
+        "openings": {
+          "ok": 12,
+          "total": 12,
+          "falseHoles": 0
+        },
+        "furniture": {
+          "ok": 11,
+          "total": 11
+        },
+        "walk": {
+          "reached": 7,
+          "total": 7
+        },
+        "hint": null
+      },
+      "ms": 146255,
+      "top": true,
+      "rerun": null
+    },
+    {
+      "plan": "c",
+      "model": "opus-5-5",
+      "n": 2,
+      "status": "ok",
+      "reason": null,
+      "score": {
+        "walls": {
+          "hit": 1,
+          "extra": 0,
+          "gap": 0
+        },
+        "openings": {
+          "ok": 12,
+          "total": 12,
+          "falseHoles": 0
+        },
+        "furniture": {
+          "ok": 11,
+          "total": 11
+        },
+        "walk": {
+          "reached": 7,
+          "total": 7
+        },
+        "hint": null
+      },
+      "ms": 135583,
+      "top": true,
+      "rerun": null
+    },
+    {
+      "plan": "c",
+      "model": "opus-5-6",
+      "n": 1,
+      "status": "ok",
+      "reason": null,
+      "score": {
+        "walls": {
+          "hit": 1,
+          "extra": 0,
+          "gap": 0
+        },
+        "openings": {
+          "ok": 12,
+          "total": 12,
+          "falseHoles": 0
+        },
+        "furniture": {
+          "ok": 11,
+          "total": 11
+        },
+        "walk": {
+          "reached": 7,
+          "total": 7
+        },
+        "hint": null
+      },
+      "ms": 101061,
+      "top": true,
+      "rerun": null
+    },
+    {
+      "plan": "c",
+      "model": "opus-5-6",
+      "n": 2,
+      "status": "ok",
+      "reason": null,
+      "score": {
+        "walls": {
+          "hit": 1,
+          "extra": 0,
+          "gap": 0
+        },
+        "openings": {
+          "ok": 12,
+          "total": 12,
+          "falseHoles": 0
+        },
+        "furniture": {
+          "ok": 11,
+          "total": 11
+        },
+        "walk": {
+          "reached": 7,
+          "total": 7
+        },
+        "hint": null
+      },
+      "ms": 122402,
+      "top": true,
+      "rerun": null
+    }
+  ]
+}

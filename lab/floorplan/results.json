@@ -1,5 +1,2245 @@
 [
   {
+    "plan": "a",
+    "model": "gemini-4-neon",
+    "n": 1,
+    "status": "ok",
+    "reason": null,
+    "score": {
+      "walls": {
+        "hit": 0.9971838918614475,
+        "extra": 0.0016800557120727497,
+        "gap": 0
+      },
+      "openings": {
+        "ok": 10,
+        "total": 11,
+        "falseHoles": 0,
+        "detail": [
+          {
+            "id": "d1",
+            "ok": false,
+            "reason": "문이 막혀 있다"
+          },
+          {
+            "id": "d2",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d3",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d4",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d5",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d6",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win1",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win2",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win3",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win4",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win5",
+            "ok": true,
+            "reason": null
+          }
+        ]
+      },
+      "furniture": {
+        "ok": 11,
+        "total": 11
+      },
+      "walk": {
+        "reached": 6,
+        "total": 6
+      },
+      "hint": null
+    },
+    "stats": {
+      "meshes": 197,
+      "triangles": 2632,
+      "ms": 8
+    }
+  },
+  {
+    "plan": "a",
+    "model": "gemini-4-neon",
+    "n": 2,
+    "status": "ok",
+    "reason": null,
+    "score": {
+      "walls": {
+        "hit": 0.9392847085328077,
+        "extra": 0.030357059461772768,
+        "gap": 0.006
+      },
+      "openings": {
+        "ok": 10,
+        "total": 11,
+        "falseHoles": 0,
+        "detail": [
+          {
+            "id": "d1",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d2",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d3",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d4",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d5",
+            "ok": false,
+            "reason": "문이 막혀 있다"
+          },
+          {
+            "id": "d6",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win1",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win2",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win3",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win4",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win5",
+            "ok": true,
+            "reason": null
+          }
+        ]
+      },
+      "furniture": {
+        "ok": 11,
+        "total": 11
+      },
+      "walk": {
+        "reached": 6,
+        "total": 6
+      },
+      "hint": null
+    },
+    "stats": {
+      "meshes": 220,
+      "triangles": 3420,
+      "ms": 7
+    }
+  },
+  {
+    "plan": "a",
+    "model": "gpt-6-3-astra",
+    "n": 1,
+    "status": "ok",
+    "reason": null,
+    "score": {
+      "walls": {
+        "hit": 1,
+        "extra": 0,
+        "gap": 0
+      },
+      "openings": {
+        "ok": 11,
+        "total": 11,
+        "falseHoles": 0,
+        "detail": [
+          {
+            "id": "d1",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d2",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d3",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d4",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d5",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d6",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win1",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win2",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win3",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win4",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win5",
+            "ok": true,
+            "reason": null
+          }
+        ]
+      },
+      "furniture": {
+        "ok": 11,
+        "total": 11
+      },
+      "walk": {
+        "reached": 6,
+        "total": 6
+      },
+      "hint": null
+    },
+    "stats": {
+      "meshes": 164,
+      "triangles": 56504,
+      "ms": 20
+    }
+  },
+  {
+    "plan": "a",
+    "model": "gpt-6-3-astra",
+    "n": 2,
+    "status": "ok",
+    "reason": null,
+    "score": {
+      "walls": {
+        "hit": 1,
+        "extra": 0,
+        "gap": 0
+      },
+      "openings": {
+        "ok": 11,
+        "total": 11,
+        "falseHoles": 0,
+        "detail": [
+          {
+            "id": "d1",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d2",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d3",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d4",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d5",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d6",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win1",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win2",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win3",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win4",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win5",
+            "ok": true,
+            "reason": null
+          }
+        ]
+      },
+      "furniture": {
+        "ok": 11,
+        "total": 11
+      },
+      "walk": {
+        "reached": 6,
+        "total": 6
+      },
+      "hint": null
+    },
+    "stats": {
+      "meshes": 183,
+      "triangles": 83508,
+      "ms": 18
+    }
+  },
+  {
+    "plan": "a",
+    "model": "opus-5-5",
+    "n": 1,
+    "status": "ok",
+    "reason": null,
+    "score": {
+      "walls": {
+        "hit": 1,
+        "extra": 0,
+        "gap": 0
+      },
+      "openings": {
+        "ok": 11,
+        "total": 11,
+        "falseHoles": 0,
+        "detail": [
+          {
+            "id": "d1",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d2",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d3",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d4",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d5",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d6",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win1",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win2",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win3",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win4",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win5",
+            "ok": true,
+            "reason": null
+          }
+        ]
+      },
+      "furniture": {
+        "ok": 11,
+        "total": 11
+      },
+      "walk": {
+        "reached": 6,
+        "total": 6
+      },
+      "hint": null
+    },
+    "stats": {
+      "meshes": 170,
+      "triangles": 2156,
+      "ms": 6
+    }
+  },
+  {
+    "plan": "a",
+    "model": "opus-5-5",
+    "n": 2,
+    "status": "ok",
+    "reason": null,
+    "score": {
+      "walls": {
+        "hit": 1,
+        "extra": 0,
+        "gap": 0
+      },
+      "openings": {
+        "ok": 11,
+        "total": 11,
+        "falseHoles": 0,
+        "detail": [
+          {
+            "id": "d1",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d2",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d3",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d4",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d5",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d6",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win1",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win2",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win3",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win4",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win5",
+            "ok": true,
+            "reason": null
+          }
+        ]
+      },
+      "furniture": {
+        "ok": 11,
+        "total": 11
+      },
+      "walk": {
+        "reached": 6,
+        "total": 6
+      },
+      "hint": null
+    },
+    "stats": {
+      "meshes": 169,
+      "triangles": 2028,
+      "ms": 9
+    }
+  },
+  {
+    "plan": "a",
+    "model": "opus-5-6",
+    "n": 1,
+    "status": "ok",
+    "reason": null,
+    "score": {
+      "walls": {
+        "hit": 1,
+        "extra": 0,
+        "gap": 0
+      },
+      "openings": {
+        "ok": 11,
+        "total": 11,
+        "falseHoles": 0,
+        "detail": [
+          {
+            "id": "d1",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d2",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d3",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d4",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d5",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d6",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win1",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win2",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win3",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win4",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win5",
+            "ok": true,
+            "reason": null
+          }
+        ]
+      },
+      "furniture": {
+        "ok": 11,
+        "total": 11
+      },
+      "walk": {
+        "reached": 6,
+        "total": 6
+      },
+      "hint": null
+    },
+    "stats": {
+      "meshes": 244,
+      "triangles": 3228,
+      "ms": 14
+    }
+  },
+  {
+    "plan": "a",
+    "model": "opus-5-6",
+    "n": 2,
+    "status": "ok",
+    "reason": null,
+    "score": {
+      "walls": {
+        "hit": 1,
+        "extra": 0,
+        "gap": 0
+      },
+      "openings": {
+        "ok": 11,
+        "total": 11,
+        "falseHoles": 0,
+        "detail": [
+          {
+            "id": "d1",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d2",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d3",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d4",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d5",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d6",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win1",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win2",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win3",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win4",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win5",
+            "ok": true,
+            "reason": null
+          }
+        ]
+      },
+      "furniture": {
+        "ok": 11,
+        "total": 11
+      },
+      "walk": {
+        "reached": 6,
+        "total": 6
+      },
+      "hint": null
+    },
+    "stats": {
+      "meshes": 214,
+      "triangles": 2864,
+      "ms": 8
+    }
+  },
+  {
+    "plan": "b",
+    "model": "gemini-4-neon",
+    "n": 1,
+    "status": "ok",
+    "reason": null,
+    "score": {
+      "walls": {
+        "hit": 0.994198694706309,
+        "extra": 0.0017172860708049682,
+        "gap": 0.002
+      },
+      "openings": {
+        "ok": 11,
+        "total": 12,
+        "falseHoles": 0,
+        "detail": [
+          {
+            "id": "d1",
+            "ok": false,
+            "reason": "문이 막혀 있다"
+          },
+          {
+            "id": "d2",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d3",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d4",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d5",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d6",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d7",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win1",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win2",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win3",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win4",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win5",
+            "ok": true,
+            "reason": null
+          }
+        ]
+      },
+      "furniture": {
+        "ok": 12,
+        "total": 12
+      },
+      "walk": {
+        "reached": 7,
+        "total": 7
+      },
+      "hint": null
+    },
+    "stats": {
+      "meshes": 155,
+      "triangles": 1868,
+      "ms": 7
+    }
+  },
+  {
+    "plan": "b",
+    "model": "gemini-4-neon",
+    "n": 2,
+    "status": "ok",
+    "reason": null,
+    "score": {
+      "walls": {
+        "hit": 0.9934735315445975,
+        "extra": 0.00293447988115717,
+        "gap": 0.001
+      },
+      "openings": {
+        "ok": 10,
+        "total": 12,
+        "falseHoles": 0,
+        "detail": [
+          {
+            "id": "d1",
+            "ok": false,
+            "reason": "문이 막혀 있다"
+          },
+          {
+            "id": "d2",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d3",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d4",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d5",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d6",
+            "ok": false,
+            "reason": "문이 막혀 있다"
+          },
+          {
+            "id": "d7",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win1",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win2",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win3",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win4",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win5",
+            "ok": true,
+            "reason": null
+          }
+        ]
+      },
+      "furniture": {
+        "ok": 12,
+        "total": 12
+      },
+      "walk": {
+        "reached": 7,
+        "total": 7
+      },
+      "hint": null
+    },
+    "stats": {
+      "meshes": 143,
+      "triangles": 1724,
+      "ms": 7
+    }
+  },
+  {
+    "plan": "b",
+    "model": "gpt-6-3-astra",
+    "n": 1,
+    "status": "ok",
+    "reason": null,
+    "score": {
+      "walls": {
+        "hit": 1,
+        "extra": 0,
+        "gap": 0
+      },
+      "openings": {
+        "ok": 12,
+        "total": 12,
+        "falseHoles": 0,
+        "detail": [
+          {
+            "id": "d1",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d2",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d3",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d4",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d5",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d6",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d7",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win1",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win2",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win3",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win4",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win5",
+            "ok": true,
+            "reason": null
+          }
+        ]
+      },
+      "furniture": {
+        "ok": 12,
+        "total": 12
+      },
+      "walk": {
+        "reached": 7,
+        "total": 7
+      },
+      "hint": null
+    },
+    "stats": {
+      "meshes": 177,
+      "triangles": 73432,
+      "ms": 28
+    }
+  },
+  {
+    "plan": "b",
+    "model": "gpt-6-3-astra",
+    "n": 2,
+    "status": "ok",
+    "reason": null,
+    "score": {
+      "walls": {
+        "hit": 1,
+        "extra": 0,
+        "gap": 0
+      },
+      "openings": {
+        "ok": 12,
+        "total": 12,
+        "falseHoles": 0,
+        "detail": [
+          {
+            "id": "d1",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d2",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d3",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d4",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d5",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d6",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d7",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win1",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win2",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win3",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win4",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win5",
+            "ok": true,
+            "reason": null
+          }
+        ]
+      },
+      "furniture": {
+        "ok": 12,
+        "total": 12
+      },
+      "walk": {
+        "reached": 7,
+        "total": 7
+      },
+      "hint": null
+    },
+    "stats": {
+      "meshes": 174,
+      "triangles": 79204,
+      "ms": 31
+    }
+  },
+  {
+    "plan": "b",
+    "model": "opus-5-5",
+    "n": 1,
+    "status": "ok",
+    "reason": null,
+    "score": {
+      "walls": {
+        "hit": 1,
+        "extra": 0,
+        "gap": 0.001
+      },
+      "openings": {
+        "ok": 12,
+        "total": 12,
+        "falseHoles": 0,
+        "detail": [
+          {
+            "id": "d1",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d2",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d3",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d4",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d5",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d6",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d7",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win1",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win2",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win3",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win4",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win5",
+            "ok": true,
+            "reason": null
+          }
+        ]
+      },
+      "furniture": {
+        "ok": 12,
+        "total": 12
+      },
+      "walk": {
+        "reached": 7,
+        "total": 7
+      },
+      "hint": null
+    },
+    "stats": {
+      "meshes": 123,
+      "triangles": 1476,
+      "ms": 8
+    }
+  },
+  {
+    "plan": "b",
+    "model": "opus-5-5",
+    "n": 2,
+    "status": "ok",
+    "reason": null,
+    "score": {
+      "walls": {
+        "hit": 1,
+        "extra": 0,
+        "gap": 0
+      },
+      "openings": {
+        "ok": 12,
+        "total": 12,
+        "falseHoles": 0,
+        "detail": [
+          {
+            "id": "d1",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d2",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d3",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d4",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d5",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d6",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d7",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win1",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win2",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win3",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win4",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win5",
+            "ok": true,
+            "reason": null
+          }
+        ]
+      },
+      "furniture": {
+        "ok": 12,
+        "total": 12
+      },
+      "walk": {
+        "reached": 7,
+        "total": 7
+      },
+      "hint": null
+    },
+    "stats": {
+      "meshes": 128,
+      "triangles": 1544,
+      "ms": 6
+    }
+  },
+  {
+    "plan": "b",
+    "model": "opus-5-6",
+    "n": 1,
+    "status": "ok",
+    "reason": null,
+    "score": {
+      "walls": {
+        "hit": 1,
+        "extra": 0,
+        "gap": 0
+      },
+      "openings": {
+        "ok": 12,
+        "total": 12,
+        "falseHoles": 0,
+        "detail": [
+          {
+            "id": "d1",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d2",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d3",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d4",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d5",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d6",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d7",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win1",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win2",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win3",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win4",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win5",
+            "ok": true,
+            "reason": null
+          }
+        ]
+      },
+      "furniture": {
+        "ok": 12,
+        "total": 12
+      },
+      "walk": {
+        "reached": 7,
+        "total": 7
+      },
+      "hint": null
+    },
+    "stats": {
+      "meshes": 256,
+      "triangles": 3088,
+      "ms": 8
+    }
+  },
+  {
+    "plan": "b",
+    "model": "opus-5-6",
+    "n": 2,
+    "status": "ok",
+    "reason": null,
+    "score": {
+      "walls": {
+        "hit": 1,
+        "extra": 0,
+        "gap": 0
+      },
+      "openings": {
+        "ok": 12,
+        "total": 12,
+        "falseHoles": 0,
+        "detail": [
+          {
+            "id": "d1",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d2",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d3",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d4",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d5",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d6",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d7",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win1",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win2",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win3",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win4",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win5",
+            "ok": true,
+            "reason": null
+          }
+        ]
+      },
+      "furniture": {
+        "ok": 12,
+        "total": 12
+      },
+      "walk": {
+        "reached": 7,
+        "total": 7
+      },
+      "hint": null
+    },
+    "stats": {
+      "meshes": 273,
+      "triangles": 3616,
+      "ms": 9
+    }
+  },
+  {
+    "plan": "c",
+    "model": "gemini-4-neon",
+    "n": 1,
+    "status": "ok",
+    "reason": null,
+    "score": {
+      "walls": {
+        "hit": 0.998095924248662,
+        "extra": 0,
+        "gap": 0
+      },
+      "openings": {
+        "ok": 11,
+        "total": 12,
+        "falseHoles": 0,
+        "detail": [
+          {
+            "id": "d1",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d2",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d3",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d4",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d5",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d6",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d7",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win1",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win2",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win3",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win4",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win5",
+            "ok": false,
+            "reason": "창 옆 벽이 없다"
+          }
+        ]
+      },
+      "furniture": {
+        "ok": 11,
+        "total": 11
+      },
+      "walk": {
+        "reached": 7,
+        "total": 7
+      },
+      "hint": null
+    },
+    "stats": {
+      "meshes": 153,
+      "triangles": 1852,
+      "ms": 9
+    }
+  },
+  {
+    "plan": "c",
+    "model": "gemini-4-neon",
+    "n": 2,
+    "status": "ok",
+    "reason": null,
+    "score": {
+      "walls": {
+        "hit": 0.9971696171263894,
+        "extra": 0.0006737088364725474,
+        "gap": 0
+      },
+      "openings": {
+        "ok": 11,
+        "total": 12,
+        "falseHoles": 0,
+        "detail": [
+          {
+            "id": "d1",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d2",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d3",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d4",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d5",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d6",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d7",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win1",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win2",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win3",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win4",
+            "ok": false,
+            "reason": "창이 막혀 있다"
+          },
+          {
+            "id": "win5",
+            "ok": true,
+            "reason": null
+          }
+        ]
+      },
+      "furniture": {
+        "ok": 11,
+        "total": 11
+      },
+      "walk": {
+        "reached": 7,
+        "total": 7
+      },
+      "hint": null
+    },
+    "stats": {
+      "meshes": 165,
+      "triangles": 1996,
+      "ms": 9
+    }
+  },
+  {
+    "plan": "c",
+    "model": "gpt-6-3-astra",
+    "n": 1,
+    "status": "ok",
+    "reason": null,
+    "score": {
+      "walls": {
+        "hit": 1,
+        "extra": 0,
+        "gap": 0
+      },
+      "openings": {
+        "ok": 12,
+        "total": 12,
+        "falseHoles": 0,
+        "detail": [
+          {
+            "id": "d1",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d2",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d3",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d4",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d5",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d6",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d7",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win1",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win2",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win3",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win4",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win5",
+            "ok": true,
+            "reason": null
+          }
+        ]
+      },
+      "furniture": {
+        "ok": 11,
+        "total": 11
+      },
+      "walk": {
+        "reached": 7,
+        "total": 7
+      },
+      "hint": null
+    },
+    "stats": {
+      "meshes": 177,
+      "triangles": 129200,
+      "ms": 35
+    }
+  },
+  {
+    "plan": "c",
+    "model": "gpt-6-3-astra",
+    "n": 2,
+    "status": "ok",
+    "reason": null,
+    "score": {
+      "walls": {
+        "hit": 1,
+        "extra": 0,
+        "gap": 0
+      },
+      "openings": {
+        "ok": 12,
+        "total": 12,
+        "falseHoles": 0,
+        "detail": [
+          {
+            "id": "d1",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d2",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d3",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d4",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d5",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d6",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d7",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win1",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win2",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win3",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win4",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win5",
+            "ok": true,
+            "reason": null
+          }
+        ]
+      },
+      "furniture": {
+        "ok": 11,
+        "total": 11
+      },
+      "walk": {
+        "reached": 7,
+        "total": 7
+      },
+      "hint": null
+    },
+    "stats": {
+      "meshes": 165,
+      "triangles": 71672,
+      "ms": 19
+    }
+  },
+  {
+    "plan": "c",
+    "model": "opus-5-5",
+    "n": 1,
+    "status": "ok",
+    "reason": null,
+    "score": {
+      "walls": {
+        "hit": 1,
+        "extra": 0.00006817870038866622,
+        "gap": 0
+      },
+      "openings": {
+        "ok": 12,
+        "total": 12,
+        "falseHoles": 0,
+        "detail": [
+          {
+            "id": "d1",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d2",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d3",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d4",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d5",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d6",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d7",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win1",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win2",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win3",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win4",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win5",
+            "ok": true,
+            "reason": null
+          }
+        ]
+      },
+      "furniture": {
+        "ok": 11,
+        "total": 11
+      },
+      "walk": {
+        "reached": 7,
+        "total": 7
+      },
+      "hint": null
+    },
+    "stats": {
+      "meshes": 126,
+      "triangles": 1528,
+      "ms": 6
+    }
+  },
+  {
+    "plan": "c",
+    "model": "opus-5-5",
+    "n": 2,
+    "status": "ok",
+    "reason": null,
+    "score": {
+      "walls": {
+        "hit": 1,
+        "extra": 0,
+        "gap": 0
+      },
+      "openings": {
+        "ok": 12,
+        "total": 12,
+        "falseHoles": 0,
+        "detail": [
+          {
+            "id": "d1",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d2",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d3",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d4",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d5",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d6",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d7",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win1",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win2",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win3",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win4",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win5",
+            "ok": true,
+            "reason": null
+          }
+        ]
+      },
+      "furniture": {
+        "ok": 11,
+        "total": 11
+      },
+      "walk": {
+        "reached": 7,
+        "total": 7
+      },
+      "hint": null
+    },
+    "stats": {
+      "meshes": 184,
+      "triangles": 2224,
+      "ms": 6
+    }
+  },
+  {
+    "plan": "c",
+    "model": "opus-5-6",
+    "n": 1,
+    "status": "ok",
+    "reason": null,
+    "score": {
+      "walls": {
+        "hit": 1,
+        "extra": 0,
+        "gap": 0
+      },
+      "openings": {
+        "ok": 12,
+        "total": 12,
+        "falseHoles": 0,
+        "detail": [
+          {
+            "id": "d1",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d2",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d3",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d4",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d5",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d6",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d7",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win1",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win2",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win3",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win4",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win5",
+            "ok": true,
+            "reason": null
+          }
+        ]
+      },
+      "furniture": {
+        "ok": 11,
+        "total": 11
+      },
+      "walk": {
+        "reached": 7,
+        "total": 7
+      },
+      "hint": null
+    },
+    "stats": {
+      "meshes": 159,
+      "triangles": 1952,
+      "ms": 7
+    }
+  },
+  {
+    "plan": "c",
+    "model": "opus-5-6",
+    "n": 2,
+    "status": "ok",
+    "reason": null,
+    "score": {
+      "walls": {
+        "hit": 1,
+        "extra": 0,
+        "gap": 0
+      },
+      "openings": {
+        "ok": 12,
+        "total": 12,
+        "falseHoles": 0,
+        "detail": [
+          {
+            "id": "d1",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d2",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d3",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d4",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d5",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d6",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "d7",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win1",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win2",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win3",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win4",
+            "ok": true,
+            "reason": null
+          },
+          {
+            "id": "win5",
+            "ok": true,
+            "reason": null
+          }
+        ]
+      },
+      "furniture": {
+        "ok": 11,
+        "total": 11
+      },
+      "walk": {
+        "reached": 7,
+        "total": 7
+      },
+      "hint": null
+    },
+    "stats": {
+      "meshes": 293,
+      "triangles": 3950,
+      "ms": 9
+    }
+  },
+  {
     "plan": "practice",
     "model": "gemini-4-neon",
     "n": 1,
