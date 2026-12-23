@@ -1,4 +1,5 @@
 import bundleAnalyzer from "@next/bundle-analyzer";
+import { LAB_HEADERS } from "./lab/floorplan/headers.mjs";
 
 const withBundleAnalyzer = bundleAnalyzer({
   enabled: process.env.ANALYZE === "true",
@@ -45,6 +46,14 @@ const nextConfig = {
             value: "public, max-age=31536000, immutable",
           },
         ],
+      },
+      {
+        // `:path*` 는 하위 경로가 없는 주소도 잡는다. 페이지 /lab/* 이 격리되지 않게 정적 파일은 /lab-static/ 에 둔다.
+        source: "/lab-static/:path*",
+        headers: Object.entries(LAB_HEADERS).map(([key, value]) => ({
+          key,
+          value,
+        })),
       },
     ];
   },

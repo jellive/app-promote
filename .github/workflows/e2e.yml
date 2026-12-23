@@ -57,6 +57,9 @@ jobs:
       - name: Build application
         run: yarn build
 
+      - name: Run lab browser tests
+        run: yarn lab:test:browser
+
       - name: Run Playwright tests
         run: yarn playwright test
         env:
