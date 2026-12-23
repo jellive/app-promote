@@ -5667,10 +5667,10 @@ const RAW_RUNTIME_STATE =
       }]\
     ]],\
     ["es-toolkit", [\
-      ["npm:1.48.1", {\
-        "packageLocation": "../../.yarn/berry/cache/es-toolkit-npm-1.48.1-67c1c35c98-10c0.zip/node_modules/es-toolkit/",\
+      ["npm:1.54.0", {\
+        "packageLocation": "../../.yarn/berry/cache/es-toolkit-npm-1.54.0-9312393c33-10c0.zip/node_modules/es-toolkit/",\
         "packageDependencies": [\
-          ["es-toolkit", "npm:1.48.1"]\
+          ["es-toolkit", "npm:1.54.0"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -8380,7 +8380,7 @@ const RAW_RUNTIME_STATE =
           ["dagre-d3-es", "npm:7.0.14"],\
           ["dayjs", "npm:1.11.23"],\
           ["dompurify", "npm:3.5.1"],\
-          ["es-toolkit", "npm:1.48.1"],\
+          ["es-toolkit", "npm:1.54.0"],\
           ["fastdom", "npm:1.0.12"],\
           ["katex", "npm:0.16.47"],\
           ["khroma", "npm:2.1.0"],\
