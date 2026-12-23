@@ -30,6 +30,13 @@ describe("Header", () => {
       expect(navElements.length).toBeGreaterThanOrEqual(1);
     });
 
+    it("should have Lab link", () => {
+      renderWithProviders(<Header />);
+      for (const link of screen.getAllByRole("link", { name: "Lab" })) {
+        expect(link).toHaveAttribute("href", "/lab/floorplan");
+      }
+    });
+
     it("should have Projects link", () => {
       renderWithProviders(<Header />);
       const links = screen.getAllByRole("link", { name: /projects/i });

@@ -30,6 +30,13 @@ describe("Sitemap Generation", () => {
       expect(privacyPage?.priority).toBe(0.3);
     });
 
+    it("should include the lab floorplan page", () => {
+      const labPage = sitemapResult.find(
+        (entry) => entry.url === "https://app.jell.kr/lab/floorplan",
+      );
+      expect(labPage?.priority).toBe(0.8);
+    });
+
     it("should have lastModified date on static pages", () => {
       const homePage = sitemapResult.find(
         (entry) => entry.url === "https://app.jell.kr",
@@ -107,8 +114,8 @@ describe("Sitemap Generation", () => {
   });
 
   describe("Total Entries", () => {
-    it("should have correct total count (2 static + 30 projects)", () => {
-      expect(sitemapResult).toHaveLength(32);
+    it("should have correct total count (3 static + 30 projects)", () => {
+      expect(sitemapResult).toHaveLength(33);
     });
   });
 });
