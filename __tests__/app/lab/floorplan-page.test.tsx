@@ -49,6 +49,24 @@ describe("/lab/floorplan", () => {
     );
   });
 
+  it("검토 기록은 main 의 것을, 지시문은 고정한 커밋의 것을 가리킨다", () => {
+    render(<FloorplanLabPage />);
+
+    const hrefs = (name: string) =>
+      screen
+        .getAllByRole("link", { name })
+        .map((link) => link.getAttribute("href"));
+    const review =
+      "https://github.com/jellive/app-promote/blob/main/lab/floorplan/REVIEW.md";
+    expect([...hrefs("그 기록"), ...hrefs("검토 기록")]).toEqual([
+      review,
+      review,
+    ]);
+    expect(hrefs("모델에게 준 지시문")[0]).toContain(
+      "/blob/0d43081b6bdc7179d7800f602e4973ec41f1f089/",
+    );
+  });
+
   it("결과 문장을 데이터에서 만든다", () => {
     render(<FloorplanLabPage />);
 

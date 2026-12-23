@@ -20,6 +20,8 @@ const DESCRIPTION =
   "평면도 그림 한 장을 주고 AI 모델에게 3D 방을 만들게 한 뒤, 벽·문·창·가구의 자리를 스크립트로 쟀어요.";
 const URL = "https://app.jell.kr/lab/floorplan";
 const REPO = "https://github.com/jellive/app-promote";
+// 본시험 뒤의 정정과 다시 부른 회차를 덧붙이므로 고정한 커밋이 아니라 main 의 것을 가리킨다
+const REVIEW = `${REPO}/blob/main/lab/floorplan/REVIEW.md`;
 
 // openGraph·twitter 를 적으면 상위의 그림이 빠지므로 사이트의 공유 카드 그림을 다시 적는다
 const CARD = [{ url: "/opengraph-image", width: 1200, height: 630, alt: TITLE }];
@@ -141,7 +143,7 @@ export default function FloorplanLabPage() {
           </li>
           <li>
             다른 회사 모델에게 흠을 찾게 했고{" "}
-            <Link href={`${frozen}/REVIEW.md`}>그 기록</Link>을 공개해요.
+            <Link href={REVIEW}>그 기록</Link>을 공개해요.
           </li>
           <li>
             모든 회차의 원본 답변을 아래 점수표에서 그대로 읽을 수 있어요. 점수는
@@ -228,7 +230,7 @@ export default function FloorplanLabPage() {
           <li>추론 강도는 {effortsOf(data)} 로 불렀어요.</li>
           <li>
             {callsOf(data)} 연습 도면 셋으로 난이도를 맞췄고(
-            <Link href={`${frozen}/REVIEW.md`}>검토 기록</Link>), 연습 점수는
+            <Link href={REVIEW}>검토 기록</Link>), 연습 점수는
             결과에 넣지 않았어요.
           </li>
         </ul>

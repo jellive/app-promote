@@ -139,9 +139,21 @@ describe("otherDifferences", () => {
 
     expect(verdict(data).kind).toBe("newer");
     expect(otherDifferences(data)).toEqual([
+      "가장 낮은 회차의 벽 일치는 Opus 5.5 90.0%, Opus 5.6 95.0%",
       "맞힌 문·창은 Opus 5.5 30/30, Opus 5.6 24/30",
       "맞힌 가구 자리는 Opus 5.5 30/30, Opus 5.6 24/30",
       "걸어서 닿는 방은 Opus 5.5 18/18, Opus 5.6 12/18",
+    ]);
+  });
+
+  it("가운데 값이 같아도 한 회차가 크게 틀리면 적는다", () => {
+    const data = withHits(1, 1);
+    const run = data.runs.find((one) => one.model === "opus-5-5")!;
+    run.score!.walls = { ...run.score!.walls, hit: 0.7 };
+
+    expect(verdict(data).kind).toBe("same");
+    expect(otherDifferences(data)).toEqual([
+      "가장 낮은 회차의 벽 일치는 Opus 5.5 70.0%, Opus 5.6 100.0%",
     ]);
   });
 

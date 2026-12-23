@@ -156,6 +156,7 @@ type Summary = ReturnType<typeof summarize>;
 // 벽 비율 말고 결과 칸에서 견주는 항목
 const OTHERS: [string, (summary: Summary) => string][] = [
   ["성공한 회차는", (s) => `${s.ok}/${s.runs}`],
+  ["가장 낮은 회차의 벽 일치는", (s) => percent(s.wallHitMin)],
   ["벽이 벗어난 거리(가운데 값)는", (s) => centimeters(s.wallGapMedian)],
   ["맞힌 문·창은", (s) => `${s.openings.ok}/${s.openings.total}`],
   ["맞힌 가구 자리는", (s) => `${s.furniture.ok}/${s.furniture.total}`],
