@@ -130,12 +130,16 @@ test("wallQuads 는 벽마다 네 꼭짓점을 장면 좌표(m)로 낸다", () =
 });
 
 const slanted = withBox({
-  inner: [{ id: "w1", a: [2500, 100], b: [3300, 2900] }],
+  inner: [
+    { id: "w1", a: [2500, 100], b: [3300, 2900] },
+    { id: "w2", a: [100, 1500], b: [2900, 1500] },
+  ],
   openings: [
     { id: "d1", kind: "door", wall: "o0", from: 1000, width: 900 },
-    { id: "win1", kind: "window", wall: "o3", from: 1000, width: 900 },
-    { id: "d2", kind: "door", wall: "w1", from: 1000, width: 900 },
+    { id: "win1", kind: "window", wall: "o3", from: 300, width: 900 },
+    { id: "d2", kind: "door", wall: "w2", from: 800, width: 900 },
   ],
+  rooms: [],
 });
 
 test("겉면 표본은 모두 벽과 빈 곳의 경계에 있다", () => {
@@ -150,8 +154,11 @@ test("겉면 표본은 모두 벽과 빈 곳의 경계에 있다", () => {
 
 test("벽과 빈 곳이 바뀌는 자리마다 겉면 표본이 있다", () => {
   const step = 0.02;
+  // 집의 안팎 둘레에서 개구부(문·창 900 씩, 양면)를 뺀 길이만 쳐도 이만큼은 바뀐다
+  const atLeast = (2 * (4 + 3) + 2 * (3.6 + 2.6) - 4 * 0.9) / step;
   for (const h of HEIGHTS) {
     const faces = truthFaces(slanted, h);
+    let changes = 0;
     for (let x = -0.05; x < 4.1; x += step) {
       for (let z = 0.05; z > -3.1; z -= step) {
         const here = isSolid(slanted, x, z, h);
@@ -160,6 +167,7 @@ test("벽과 빈 곳이 바뀌는 자리마다 겉면 표본이 있다", () => {
           [0, -step],
         ]) {
           if (isSolid(slanted, x + dx, z + dz, h) === here) continue;
+          changes++;
           const [mx, mz] = [x + dx / 2, z + dz / 2];
           assert.ok(
             near(faces, mx, mz, 0.03).length > 0,
@@ -168,6 +176,29 @@ test("벽과 빈 곳이 바뀌는 자리마다 겉면 표본이 있다", () => {
         }
       }
     }
+    assert.ok(changes >= atLeast, `h=${h} ${changes} < ${atLeast}`);
+  }
+});
+
+test("겉면 표본은 자기 벽의 이름을 단다", () => {
+  const faces = truthFaces(slanted, 1.2);
+  for (const [x, z, wall] of [
+    [3.5, 0, "o0"],
+    [3.5, -0.2, "o0"],
+    [1.0, -0.1, "o0"], // 문 옆면
+    [4, -1.5, "o1"],
+    [3.8, -1.5, "o1"],
+    [2, -3, "o2"],
+    [2, -2.8, "o2"],
+    [0, -1, "o3"],
+    [0.2, -1, "o3"],
+    [0.1, -2.7, "o3"], // 창 옆면
+    [0.5, -1.44, "w2"],
+    [0.5, -1.56, "w2"],
+    [2.9 + 0.06 * 1.04, -1.5, "w1"], // w2 가 붙은 자리의 반대쪽 겉면
+  ]) {
+    const names = new Set(near(faces, x, z, 0.02).map((p) => p.wall));
+    assert.deepEqual([...names], [wall], `(${x}, ${z})`);
   }
 });
 
@@ -218,7 +249,7 @@ test("비스듬한 벽도 겉면이 중심선에서 두께의 절반만큼 떨�
   ];
   const plan = withBox({
     inner: [{ id: "w1", a, b }],
-    openings: [{ id: "d1", kind: "door", wall: "w1", from: 1000, width: 900 }],
+    openings: [],
     rooms: [],
     start: [3000, 1000],
   });
@@ -253,6 +284,17 @@ test("형식이 틀리면 필드 이름을 담아 던진다", () => {
       { openings: [door, { ...door, id: "d2", from: 1500 }] },
       /openings\[\d\]\.from/,
     ], // 서로 겹침
+    [
+      { openings: [door, { ...door, id: "d2", from: 1900 }] },
+      /openings\[\d\]\.from/,
+    ], // 끝점을 공유
+    [
+      {
+        inner: [{ ...wall, b: [3300, 2900] }],
+        openings: [{ ...door, wall: "w1" }],
+      },
+      /openings\[0\]\.wall/,
+    ], // 비스듬한 벽
     [{ inner: [{ ...wall, b: [2500] }] }, /inner\[0\]\.b/],
     [{ inner: [{ ...wall, id: "d1" }] }, /openings\[0\]\.id/], // 이름 겹침
     [{ furniture: [{ ...bed, w: 0 }] }, /furniture\[0\]\.w/],
@@ -263,19 +305,121 @@ test("형식이 틀리면 필드 이름을 담아 던진다", () => {
     [{ dims: [{ ...total, to: "outer.3" }] }, /dims\[0\]\.to/], // 길이 0
     [{ dims: [{ ...total, side: "left" }] }, /dims\[0\]\.side/],
     [{ dims: [{ ...total, side: "in" }] }, /dims\[0\]\.at/],
+    [{ dims: [{ ...total, side: "in", at: 3001 }] }, /dims\[0\]\.at/], // 외곽 밖
+    [
+      { dims: [{ ...total, axis: "y", to: "outer.3", side: "in", at: 4001 }] },
+      /dims\[0\]\.at/,
+    ],
   ];
   for (const [over, message] of cases) {
     assert.throws(() => withBox(over), message, String(message));
   }
 });
 
-test("안벽 끝이 다른 벽에 반만 묻히면 던진다", () => {
-  // 비스듬한 벽의 중심선이 안쪽 면에서 끝나면 한쪽에 쐐기 모양 틈이 남는다
-  assert.throws(
-    () => withBox({ inner: [{ id: "w1", a: [2500, 200], b: [3300, 2900] }] }),
-    /inner\[0\]\.a/,
-  );
+test("안벽 끝은 다른 벽의 두께 가운데에 있거나 어느 벽에도 묻히지 않아야 한다", () => {
+  const walls = (...ends) =>
+    withBox({
+      inner: ends.map(([a, b], i) => ({ id: `w${i + 1}`, a, b })),
+      openings: [],
+      rooms: [],
+      start: [1000, 1000],
+    });
+  const rejected = [
+    // 비스듬한 벽의 중심선이 안쪽 면에서 끝나면 한쪽에 쐐기 모양 틈이 남는다
+    [
+      /inner\[0\]\.a/,
+      [
+        [2500, 200],
+        [3300, 2900],
+      ],
+    ],
+    // 직각이어도 겉면이나 다른 깊이에서 끝나면 범례와 다르다
+    [
+      /inner\[0\]\.a/,
+      [
+        [2500, 200],
+        [2500, 2900],
+      ],
+    ],
+    [
+      /inner\[0\]\.b/,
+      [
+        [2500, 100],
+        [2500, 2850],
+      ],
+    ],
+    // 반 두께씩 늘려 만든 ㄴ자
+    [
+      /inner\[0\]\.b/,
+      [
+        [100, 1500],
+        [2060, 1500],
+      ],
+      [
+        [2000, 1440],
+        [2000, 2900],
+      ],
+    ],
+    // 두 중심선이 한 점에서 끝나는 ㄴ자는 바깥쪽 모서리가 비어 있다
+    [
+      /inner\[0\]\.b/,
+      [
+        [100, 1500],
+        [2000, 1500],
+      ],
+      [
+        [2000, 1500],
+        [2000, 2900],
+      ],
+    ],
+  ];
+  for (const [message, ...ends] of rejected) {
+    assert.throws(() => walls(...ends), message, JSON.stringify(ends));
+  }
   assert.doesNotThrow(() =>
-    withBox({ inner: [{ id: "w1", a: [2500, 200], b: [2500, 2000] }] }),
+    walls([
+      [2500, 100],
+      [2500, 2000],
+    ]),
+  ); // 자유 끝
+  assert.doesNotThrow(() =>
+    // T자
+    walls(
+      [
+        [100, 1500],
+        [3900, 1500],
+      ],
+      [
+        [2000, 1500],
+        [2000, 2900],
+      ],
+    ),
+  );
+});
+
+test("start·방 이름·가구가 건물 밖이면 던진다", () => {
+  const lShape = {
+    outer: [
+      [0, 0],
+      [4000, 0],
+      [4000, 2000],
+      [2500, 2000],
+      [2500, 3000],
+      [0, 3000],
+    ],
+    openings: [],
+  };
+  const outside = [3200, 2600]; // ㄱ자의 빈 귀퉁이
+  const bed = { id: "bed", label: "침대", x: 2800, y: 2300, w: 800, d: 500 };
+  assert.doesNotThrow(() => withBox(lShape));
+  assert.throws(() => withBox({ ...lShape, start: outside }), /start/);
+  assert.throws(
+    () =>
+      withBox({ ...lShape, rooms: [{ id: "r", label: "방", at: outside }] }),
+    /rooms\[0\]\.at/,
+  );
+  assert.throws(
+    () => withBox({ ...lShape, furniture: [bed] }),
+    /furniture\[0\]/,
   );
 });

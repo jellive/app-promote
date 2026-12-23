@@ -1,5 +1,5 @@
 // 도면 그림만 보고 모든 좌표를 구할 수 있는지 확인한다.
-import { anchors, inWall, walls } from "./plan.mjs";
+import { anchors, isOnMiddle, pointOn, walls } from "./plan.mjs";
 
 // 그림에 숫자로 적히는 것 전부. drawSvg 가 이 목록을 그대로 그리고 undetermined 가 이 목록만 근거로 쓴다.
 // side "label" 은 치수선 대신 이름표에 적힌다: 가구 이름 아래 가로×세로, START 옆 (x, y).
@@ -21,7 +21,7 @@ export function undetermined(plan) {
   const at = anchors(plan);
   const all = walls(plan);
   const same = []; // [좌표, 좌표]: 둘의 차를 알므로 하나를 알면 다른 하나도 안다
-  const onSlant = []; // [점, 벽]: 비스듬한 벽 위의 점. 벽 양 끝과 한 축을 알면 다른 축도 안다
+  const onSlant = []; // [안벽 끝, 벽]: 비스듬한 벽에 닿은 끝. 벽 양 끝과 한 축을 알면 다른 축도 안다
 
   const lieOn = (point, wall) => {
     if (wall.u[1] === 0) same.push([`${point}.y`, `${wall.ends[0]}.y`]);
@@ -47,11 +47,11 @@ export function undetermined(plan) {
       lieOn(`${o.id}.end`, wall);
     }
   }
-  // 근거 5: 안벽의 중심선은 맞닿은 벽의 두께 가운데에서 끝난다(범례에 적는다). 다른 깊이에서 끝나면 근거가 없다
+  // 근거 5: 안벽의 중심선은 맞닿은 벽의 두께 가운데에서 끝난다(범례에 적고 parsePlan 이 지킨다)
   for (const { id } of plan.inner) {
     for (const end of [`${id}.a`, `${id}.b`]) {
       for (const wall of all) {
-        if (wall.id !== id && isOnMiddle(wall, at[end])) lieOn(end, wall);
+        if (wall.id !== id && isOnMiddle(wall, ...at[end])) lieOn(end, wall);
       }
     }
   }
@@ -84,26 +84,34 @@ export function undetermined(plan) {
     .filter((name) => !known.has(name));
 }
 
-const isSame = (p, q) => Math.abs(p - q) < 1e-6;
+const MIN_CONTACT = 100; // mm, 이보다 짧게 닿으면 그림에서 붙었는지 알아보기 어렵다
 
-function isOnMiddle(wall, [x, y]) {
-  const t = (x - wall.a[0]) * wall.n[0] + (y - wall.a[1]) * wall.n[1];
-  return inWall(wall, x, y) && isSame(t, (wall.lo + wall.hi) / 2);
-}
-
-// 가구의 왼쪽·아래(min) 또는 오른쪽·위(max) 변이 가로·세로 벽의 겉면에 붙어 있는가
-function touches({ x, y, w, d }, end, { corners, u }) {
-  const [across, along] = u[1] === 0 ? [1, 0] : [0, 1];
-  if (u[across] !== 0) return false;
+// 가구의 왼쪽·아래(min) 또는 오른쪽·위(max) 변이 가로·세로 벽의 겉면에 붙어 있는가.
+// 문 자리는 벽이 아니다. 창 자리는 그림에 벽 테두리 선이 보이므로 벽으로 친다.
+function touches({ x, y, w, d }, end, wall) {
+  const [across, along] = wall.u[1] === 0 ? [1, 0] : [0, 1];
+  if (wall.u[across] !== 0) return false;
   const min = [x, y];
   const max = [x + w, y + d];
   const edge = (end === "min" ? min : max)[across];
+  // 가구 변이 벽의 p~q 구간과 나란히 겹치는 길이
+  const overlap = (p, q) =>
+    Math.max(
+      0,
+      Math.min(max[along], Math.max(p[along], q[along])) -
+        Math.max(min[along], Math.min(p[along], q[along])),
+    );
+  const { corners, openings } = wall;
   return [
     [corners[0], corners[1]],
     [corners[2], corners[3]],
   ].some(([p, q]) => {
-    const from = Math.max(min[along], Math.min(p[along], q[along]));
-    const to = Math.min(max[along], Math.max(p[along], q[along]));
-    return isSame(p[across], edge) && to - from > 1;
+    if (Math.abs(p[across] - edge) > 1e-6) return false;
+    const gaps = openings
+      .filter((o) => o.kind === "door")
+      .map((o) =>
+        overlap(pointOn(wall, o.from, 0), pointOn(wall, o.from + o.width, 0)),
+      );
+    return gaps.reduce((left, gap) => left - gap, overlap(p, q)) >= MIN_CONTACT;
   });
 }

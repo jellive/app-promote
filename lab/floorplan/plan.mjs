@@ -157,7 +157,7 @@ function toScene([x, y]) {
   return [x / 1000, 0 - y / 1000]; // y 가 0 일 때 -0 이 되지 않게 뺀다
 }
 
-export function inWall({ corners }, x, y) {
+function inWall({ corners }, x, y) {
   return corners.every(([px, py], i) => {
     const [qx, qy] = corners[(i + 1) % 4];
     const [dx, dy] = [qx - px, qy - py];
@@ -165,6 +165,23 @@ export function inWall({ corners }, x, y) {
       dx * (y - py) - dy * (x - px) >= -EPS * Math.max(1, Math.hypot(dx, dy))
     );
   });
+}
+
+// 점이 벽 속에 있고 두께의 한가운데인가
+export function isOnMiddle(wall, x, y) {
+  const t = (x - wall.a[0]) * wall.n[0] + (y - wall.a[1]) * wall.n[1];
+  return inWall(wall, x, y) && Math.abs(t - (wall.lo + wall.hi) / 2) < EPS;
+}
+
+function isInHouse({ outer }, x, y) {
+  let inside = false;
+  outer.forEach(([px, py], i) => {
+    const [qx, qy] = outer[(i + 1) % outer.length];
+    if (py > y !== qy > y && x < px + ((qx - px) * (y - py)) / (qy - py)) {
+      inside = !inside;
+    }
+  });
+  return inside;
 }
 
 function isOpenAt({ kind }, height) {
@@ -292,6 +309,7 @@ function checkGeometry(plan) {
   const all = walls(plan);
   const middle = (WINDOW_SILL + DOOR_HEAD) / 2; // 문도 창도 뚫려 있는 높이
   const solid = ([x, y]) => solidAt(plan, x, y, middle);
+  const isInRoom = (p) => isInHouse(plan, ...p) && !solid(p);
 
   let area = 0;
   plan.outer.forEach(([x, y], i) => {
@@ -306,7 +324,8 @@ function checkGeometry(plan) {
     if (!(inner > 0)) fail(`outer[${i}]`, "변이 벽 두께에 견줘 너무 짧다");
   });
 
-  // 끝이 반만 묻히면 벽 사이에 틈이 남으므로 다 묻히거나 다 드러나야 한다
+  // 범례가 "안벽 중심선은 맞닿은 벽의 두께 가운데까지 이어진다"고 말하므로 다른 깊이에서 끝나면 안 된다.
+  // 가운데에서 끝나도 끝면이 다 묻히지 않으면(두 중심선이 한 점에서 끝나는 ㄴ자) 모서리에 틈이 남는다.
   plan.inner.forEach((w, i) => {
     const wall = all[plan.outer.length + i];
     const others = all.filter((other) => other !== wall);
@@ -317,8 +336,15 @@ function checkGeometry(plan) {
       const buried = [wall.lo, 0, wall.hi].map((t) =>
         others.some((other) => inWall(other, ...pointOn(wall, s, t))),
       );
-      if (new Set(buried).size > 1) {
-        fail(`inner[${i}].${name}`, "벽 끝이 맞닿은 벽에 반만 묻힌다");
+      const isFree = !buried.includes(true);
+      const isJoined =
+        !buried.includes(false) &&
+        others.some((other) => isOnMiddle(other, ...w[name]));
+      if (!isFree && !isJoined) {
+        fail(
+          `inner[${i}].${name}`,
+          "맞닿은 벽의 두께 가운데에서 끝나거나 어느 벽에도 닿지 않아야 한다",
+        );
       }
     }
   });
@@ -326,13 +352,17 @@ function checkGeometry(plan) {
   plan.openings.forEach((o, i) => {
     const wall = all.find((w) => w.id === o.wall);
     const end = o.from + o.width;
+    // 비스듬한 벽에서는 가로·세로 치수가 개구부 폭과 달라 그림을 잘못 읽게 된다
+    if (wall.u[0] !== 0 && wall.u[1] !== 0) {
+      fail(`openings[${i}].wall`, "비스듬한 벽에는 문·창을 둘 수 없다");
+    }
     if (end > wall.length + EPS) fail(`openings[${i}].width`, "벽보다 길다");
     if (
       wall.openings.some(
-        (p) => p !== o && p.from < end && o.from < p.from + p.width,
+        (p) => p !== o && p.from <= end && o.from <= p.from + p.width,
       )
     ) {
-      fail(`openings[${i}].from`, "같은 벽의 다른 개구부와 겹친다");
+      fail(`openings[${i}].from`, "같은 벽의 다른 개구부와 겹치거나 맞붙는다");
     }
     for (const s of samples(o.from, o.width)) {
       for (const t of samples(wall.lo, wall.hi - wall.lo)) {
@@ -346,14 +376,16 @@ function checkGeometry(plan) {
   plan.furniture.forEach(({ x, y, w, d }, i) => {
     for (const px of samples(x, w)) {
       for (const py of samples(y, d)) {
-        if (solid([px, py])) fail(`furniture[${i}]`, "벽과 겹친다");
+        if (!isInRoom([px, py])) {
+          fail(`furniture[${i}]`, "벽과 겹치거나 건물 밖에 있다");
+        }
       }
     }
   });
   plan.rooms.forEach((r, i) => {
-    if (solid(r.at)) fail(`rooms[${i}].at`, "벽 속에 있다");
+    if (!isInRoom(r.at)) fail(`rooms[${i}].at`, "벽 속이나 건물 밖에 있다");
   });
-  if (solid(plan.start)) fail("start", "벽 속에 있다");
+  if (!isInRoom(plan.start)) fail("start", "벽 속이나 건물 밖에 있다");
 
   const at = anchors(plan);
   plan.dims.forEach((d, i) => {
@@ -363,6 +395,11 @@ function checkGeometry(plan) {
       }
     }
     const axis = d.axis === "x" ? 0 : 1;
+    // 안쪽 치수선은 외곽 범위 안에 있어야 그림 밖으로 나가지 않는다
+    const reach = Math.max(...plan.outer.map((p) => p[1 - axis]));
+    if (d.side === "in" && d.at > reach) {
+      fail(`dims[${i}].at`, `외곽 범위(0~${reach})를 벗어난다`);
+    }
     if (Math.abs(at[d.to][axis] - at[d.from][axis]) < 1) {
       fail(`dims[${i}].to`, "길이가 0 이다");
     }
