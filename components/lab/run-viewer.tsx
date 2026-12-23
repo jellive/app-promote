@@ -97,7 +97,7 @@ function Frame({
         ref={frame}
         src={src}
         title={title}
-        sandbox="allow-scripts"
+        sandbox="allow-scripts allow-pointer-lock"
         className="block h-[70vh] min-h-[420px] w-full border-4 border-foreground bg-muted"
       />
       <div className="flex flex-wrap gap-2">
@@ -263,8 +263,9 @@ export function RunViewer({ data }: { data: LabData }) {
       )}
       <p className="text-sm text-muted-foreground">
         위에서 본 그림에서 검정은 모델이 세운 벽, 파랑은 유리, 분홍은 정답이에요.
-        3D 에서는 컴퓨터는 WASD 로 걷고 끌어서 둘러보고, 폰은 화면의 화살표로
-        걸어요.
+        컴퓨터에서는 3D 화면을 한 번 누른 뒤 WASD 로 걸어요. 누르면 마우스로
+        둘러볼 수 있고 Esc 로 끝내요. 폰은 화면의 화살표로 걷고 끌어서
+        둘러봐요.
       </p>
     </div>
   );

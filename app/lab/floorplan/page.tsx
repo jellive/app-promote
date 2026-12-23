@@ -3,7 +3,16 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { RunViewer } from "@/components/lab/run-viewer";
 import { ScoreTable } from "@/components/lab/score-table";
-import { NEWER, OLDER, labelOf, seconds, summarize, verdict } from "@/lib/lab";
+import {
+  NEWER,
+  OLDER,
+  labelOf,
+  otherDifferences,
+  seconds,
+  summarize,
+  verdict,
+  type LabData,
+} from "@/lib/lab";
 import { readLabData } from "@/lib/lab-data";
 
 const TITLE = "평면도 한 장으로 3D 방 만들기 | 모델 시험실";
@@ -12,12 +21,54 @@ const DESCRIPTION =
 const URL = "https://app.jell.kr/lab/floorplan";
 const REPO = "https://github.com/jellive/app-promote";
 
+// openGraph·twitter 를 적으면 상위의 그림이 빠지므로 사이트의 공유 카드 그림을 다시 적는다
+const CARD = [{ url: "/opengraph-image", width: 1200, height: 630, alt: TITLE }];
+
 export const metadata: Metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
   alternates: { canonical: URL },
-  openGraph: { title: TITLE, description: DESCRIPTION, url: URL },
+  openGraph: {
+    title: TITLE,
+    description: DESCRIPTION,
+    url: URL,
+    type: "website",
+    locale: "ko_KR",
+    images: CARD,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: TITLE,
+    description: DESCRIPTION,
+    images: CARD,
+  },
 };
+
+const koreanDay = (time: string) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(
+    new Date(time),
+  );
+
+function testedOn({ ranAt, lastRanAt }: LabData) {
+  const [first, last] = [ranAt, lastRanAt].map(koreanDay);
+  return first === last ? first : `${first} ~ ${last}`;
+}
+
+function effortsOf({ models }: LabData) {
+  const [first] = models;
+  return models.every(({ effort }) => effort === first.effort)
+    ? `모두 ${first.effort}`
+    : models.map(({ label, effort }) => `${label} ${effort}`).join(", ");
+}
+
+function callsOf({ runs }: LabData) {
+  const reruns = runs.flatMap(({ rerun }) => (rerun ? [rerun] : []));
+  if (!reruns.length) {
+    return "재시도 없이 한 번씩 불렀고 실패한 회차도 남겼어요.";
+  }
+  const reasons = [...new Set(reruns)].join(", ");
+  return `정해 둔 횟수만 불렀고, ${reasons} 때문에 답을 못 받은 ${reruns.length}번만 다시 불렀어요. 실패한 회차도 남겼어요.`;
+}
 
 function Section({
   title,
@@ -51,12 +102,9 @@ export default function FloorplanLabPage() {
   const data = readLabData();
   if (!data) notFound();
 
-  const { kind, text } = verdict(data);
+  const { text } = verdict(data);
   const [newer, older] = [NEWER, OLDER].map((id) => summarize(data, id));
-  const counts = (s: typeof newer) => [s.openings, s.furniture, s.walk];
-  const isOtherwiseDifferent =
-    kind === "same" &&
-    JSON.stringify(counts(newer)) !== JSON.stringify(counts(older));
+  const differences = otherDifferences(data);
   const frozen = `${REPO}/blob/${data.frozenCommit}/lab/floorplan`;
   const { tolerance, heights, furnitureMinIou } = data.rules;
   const isMeasured = data.plans.every((plan) => plan.measured);
@@ -73,7 +121,7 @@ export default function FloorplanLabPage() {
           알아볼까요? AI 모델에게 평면도 그림 한 장을 주고, 그 집을 3D 방으로
           만드는 코드를 쓰게 해 봤어요.{" "}
           {isMeasured
-            ? "그림에는 집 전체의 가로·세로 길이만 적혀 있어요. 나머지 길이는 모델이 그림에서 직접 재야 해요."
+            ? "평면에는 집 전체의 가로·세로 길이만 적혀 있어요. 방·문·창·가구의 자리는 모델이 그림에서 직접 재야 해요. 높이와 벽 두께는 따로 적어 줬어요."
             : "모델은 그림에 적힌 길이를 바탕으로 집을 만들어요."}
         </p>
       </header>
@@ -107,12 +155,20 @@ export default function FloorplanLabPage() {
           <p data-testid="verdict" className="text-xl font-bold">
             {text}
           </p>
-          {isOtherwiseDifferent && (
-            <p>
-              다만 문·창, 가구, 걸어서 닿는 방의 수는 둘이 달라요. 아래
-              점수표에서 볼 수 있어요.
-            </p>
-          )}
+          <div data-testid="differences">
+            {differences.length ? (
+              <>
+                <p>다른 항목에서는 이렇게 달랐어요.</p>
+                <ul className={LIST}>
+                  {differences.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+              </>
+            ) : (
+              <p>문·창, 가구 자리, 걸어서 닿는 방의 수도 같았어요.</p>
+            )}
+          </div>
           <p>
             한 번 답하는 데 걸린 시간(가운데 값)은 {labelOf(data, OLDER)}{" "}
             {seconds(older.msMedian)}, {labelOf(data, NEWER)}{" "}
@@ -120,8 +176,8 @@ export default function FloorplanLabPage() {
           </p>
           <p className="text-sm text-muted-foreground">
             도면 {data.plans.length}장, 모델당 {newer.runs}번에서 나온 결과예요.
-            다른 문제에서도 그럴지는 알 수 없어요. 시험한 날은{" "}
-            {data.ranAt.slice(0, 10)} 이에요(UTC).
+            다른 문제에서도 그럴지는 알 수 없어요. 시험한 날은 {testedOn(data)}
+            (한국 시각)이에요.
           </p>
         </div>
       </Section>
@@ -166,13 +222,14 @@ export default function FloorplanLabPage() {
             틀이 맡아요.
           </li>
           <li>
-            만든 장면을 {heights.join(" · ")}m 높이에서 수평으로 잘라, 나온 선을
-            정답과 비교했어요.
+            만든 장면을 수평으로 잘라, 나온 선을 정답과 비교했어요. 벽은{" "}
+            {heights.join(" · ")}m 높이에서 잘라요.
           </li>
+          <li>추론 강도는 {effortsOf(data)} 로 불렀어요.</li>
           <li>
-            재시도 없이 한 번씩 불렀고 실패한 회차도 남겼어요. 연습 도면 셋으로
-            난이도를 맞췄고(<Link href={`${frozen}/REVIEW.md`}>검토 기록</Link>
-            ), 연습 점수는 결과에 넣지 않았어요.
+            {callsOf(data)} 연습 도면 셋으로 난이도를 맞췄고(
+            <Link href={`${frozen}/REVIEW.md`}>검토 기록</Link>), 연습 점수는
+            결과에 넣지 않았어요.
           </li>
         </ul>
         <div className={`${BOX} space-y-3`}>
@@ -183,8 +240,12 @@ export default function FloorplanLabPage() {
               조금만 넘어도 점수가 뚝 떨어져요.
             </li>
             <li>
-              세 높이에서만 잘라 봐요. 벽 높이·창턱·문 윗부분은 10cm 쯤 틀려도
-              못 잡고, 벽 두께는 거의 안 봐요.
+              벽은 세 높이에서만 잘라 봐요. 벽이 {Math.max(...heights)}m 보다
+              얼마나 더 높은지는 안 봐요.
+            </li>
+            <li>
+              문·창은 창턱과 윗부분 언저리에서도 더 잘라 보지만 10cm 쯤 틀린
+              것은 못 잡아요. 벽 두께는 거의 안 봐요.
             </li>
             <li>
               걷기는 벽으로 닫혀 있고 시작점에서 걸어서 닿는 방의 수예요. 바닥이

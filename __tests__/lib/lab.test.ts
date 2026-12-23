@@ -1,4 +1,12 @@
-import { defaultRun, summarize, verdict, type LabData } from "@/lib/lab";
+import {
+  defaultRun,
+  otherDifferences,
+  summarize,
+  verdict,
+  type LabData,
+  type LabRun,
+  type LabScore,
+} from "@/lib/lab";
 import { fixture } from "./lab-fixture";
 
 const withHits = (newer: number, older: number): LabData => {
@@ -67,7 +75,9 @@ describe("verdict", () => {
     const got = verdict(withHits(0.995, 0.99));
 
     expect(got.kind).toBe("same");
-    expect(got.text).toContain("둘의 정확도 차이가 나지 않았어요");
+    expect(got.text).toContain(
+      "Opus 5.6 과 Opus 5.5 는 벽을 맞힌 비율에 차이가 나지 않았어요",
+    );
     expect(got.text).toContain("Opus 5.5 99.0%");
     expect(got.text).toContain("Opus 5.6 99.5%");
   });
@@ -86,5 +96,81 @@ describe("verdict", () => {
     expect(got.kind).toBe("older");
     expect(got.text).toContain("Opus 5.6 80.0%");
     expect(got.text).toContain("10.0%p 낮았어요");
+  });
+});
+
+// 두 Opus 의 모든 회차가 만점으로 같은 데이터에서 시작해 한 곳만 바꾼다
+const change = (
+  model: string,
+  edit: (score: LabScore, run: LabRun) => void,
+  data = withHits(1, 1),
+) => {
+  for (const run of data.runs) {
+    if (run.model === model && run.score) edit(run.score, run);
+  }
+  return data;
+};
+
+describe("otherDifferences", () => {
+  it("모두 같으면 비어 있다", () => {
+    expect(otherDifferences(withHits(1, 1))).toEqual([]);
+  });
+
+  it("가구만 다르면 가구만 적는다", () => {
+    const data = change("opus-5-5", (score) => {
+      score.furniture = { ok: 4, total: 5 };
+    });
+
+    expect(otherDifferences(data)).toEqual([
+      "맞힌 가구 자리는 Opus 5.5 24/30, Opus 5.6 30/30",
+    ]);
+  });
+
+  it("벽에서 이긴 쪽이 진 항목도 적는다", () => {
+    const data = change(
+      "opus-5-6",
+      (score) => {
+        score.openings = { ok: 4, total: 5, falseHoles: 0 };
+        score.furniture = { ok: 4, total: 5 };
+        score.walk = { reached: 2, total: 3 };
+      },
+      withHits(0.95, 0.9),
+    );
+
+    expect(verdict(data).kind).toBe("newer");
+    expect(otherDifferences(data)).toEqual([
+      "맞힌 문·창은 Opus 5.5 30/30, Opus 5.6 24/30",
+      "맞힌 가구 자리는 Opus 5.5 30/30, Opus 5.6 24/30",
+      "걸어서 닿는 방은 Opus 5.5 18/18, Opus 5.6 12/18",
+    ]);
+  });
+
+  it("벽의 가운데 값이 같아도 실패 횟수가 다르면 적는다", () => {
+    const data = withHits(1, 1);
+    const run = data.runs.find((one) => one.model === "opus-5-5")!;
+    Object.assign(run, { status: "run-failed", score: null });
+
+    expect(verdict(data).kind).toBe("same");
+    expect(otherDifferences(data)[0]).toBe(
+      "성공한 회차는 Opus 5.5 5/6, Opus 5.6 6/6",
+    );
+  });
+
+  it("벗어난 거리만 다르면 그것을 적는다", () => {
+    const data = change("opus-5-5", (score) => {
+      score.walls = { ...score.walls, gap: 0.3 };
+    });
+
+    expect(otherDifferences(data)).toEqual([
+      "벽이 벗어난 거리(가운데 값)는 Opus 5.5 30.0cm, Opus 5.6 0.0cm",
+    ]);
+  });
+
+  it("화면에 찍히는 글자가 같으면 적지 않는다", () => {
+    const data = change("opus-5-5", (score) => {
+      score.walls = { ...score.walls, gap: 0.0001 };
+    });
+
+    expect(otherDifferences(data)).toEqual([]);
   });
 });

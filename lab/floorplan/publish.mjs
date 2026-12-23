@@ -102,8 +102,33 @@ function runsOfPlan(plan, rows, runsDir) {
         throw new Error(`홈 폴더 경로가 들어 있다: ${name}/${file}`);
       }
     }
-    return { name, dir, files, row, meta: readJson(join(dir, "meta.json")) };
+    const meta = readJson(join(dir, "meta.json"));
+    if ((meta.status === "run-failed") !== (row.status === "run-failed")) {
+      throw new Error(
+        `회차 기록과 채점 결과가 다르다. 다시 채점해야 한다: ${name}`,
+      );
+    }
+    return { name, dir, files, row, meta };
   });
+}
+
+// 모델마다 부른 횟수가 다르면 화면의 "모델당 N번" 과 비교가 틀어진다
+function checkNumbers(plans, runs) {
+  const models = [...new Set(runs.map(({ row }) => row.model))];
+  const numbers = plans.flatMap((plan) =>
+    models.map((model) => ({
+      name: `${plan}/${model}`,
+      ns: runs
+        .filter(({ row }) => row.plan === plan && row.model === model)
+        .map(({ row }) => row.n)
+        .sort((p, q) => p - q)
+        .join(","),
+    })),
+  );
+  if (numbers.some(({ ns }) => ns !== numbers[0].ns)) {
+    const list = numbers.map(({ name, ns }) => `${name}=[${ns}]`).join(" ");
+    throw new Error(`도면·모델마다 회차 번호가 다르다: ${list}`);
+  }
 }
 
 function planInfo(id, plansDir) {
@@ -203,6 +228,7 @@ export async function publish({
   // 쓰기 전에 모두 읽어, 하나라도 어긋나면 아무것도 바꾸지 않는다
   const infos = plans.map((id) => planInfo(id, plansDir));
   const runs = plans.flatMap((plan) => runsOfPlan(plan, rows, runsDir));
+  checkNumbers(plans, runs);
 
   mkdirSync(join(outDir, "plans"), { recursive: true });
   for (const id of plans) {
@@ -238,9 +264,11 @@ export async function publish({
     const { cli, args } = found.meta;
     return [{ id, ...NAMES[id], cli, effort: effortOf(args) ?? "" }];
   });
+  const startedAt = runs.map(({ meta }) => meta.startedAt).sort();
   const data = {
     frozenCommit,
-    ranAt: runs.map(({ meta }) => meta.startedAt).sort()[0],
+    ranAt: startedAt[0],
+    lastRanAt: startedAt.at(-1),
     rules: scoreRules(),
     plans: infos.map((info) => ({
       ...info,
@@ -256,6 +284,7 @@ export async function publish({
       score: scoreOf(row.score),
       ms: meta.ms,
       top: shot.has(name),
+      rerun: meta.rerun ?? null,
     })),
   };
   mkdirSync(dirname(dataFile), { recursive: true });

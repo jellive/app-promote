@@ -38,7 +38,7 @@ const row = (plan, model, status, extra = {}) => ({
 });
 
 // 연습 도면 둘의 회차를 가진 작업 폴더
-function workspace(t, { answer = "답", rows } = {}) {
+function workspace(t, { answer = "답", rows, metas = {} } = {}) {
   const root = mkdtempSync(join(tmpdir(), "publish-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const at = {
@@ -65,6 +65,8 @@ function workspace(t, { answer = "답", rows } = {}) {
       args: ["-p", "{{PROMPT}}", "--effort", "high"],
       startedAt: `2026-12-24T0${model.length % 9}:00:00.000Z`,
       ms: 1234,
+      status: status === "run-failed" ? "run-failed" : "ok",
+      ...metas[`${plan}/${model}/${n}`],
     };
     writeFileSync(join(dir, "meta.json"), JSON.stringify(meta));
     if (status !== "run-failed") {
@@ -117,6 +119,11 @@ test("고른 도면의 회차만 공개하고 실패한 회차도 남긴다", as
     furnitureMinIou: 0.5,
   });
   assert.equal(data.ranAt, "2026-12-24T04:00:00.000Z");
+  assert.equal(data.lastRanAt, "2026-12-24T08:00:00.000Z");
+  assert.deepEqual(
+    data.runs.map(({ rerun }) => rerun),
+    [null, null],
+  );
   assert.ok(!existsSync(join(at.outDir, "runs/practice-3")));
   assert.ok(existsSync(join(at.outDir, "plans/practice-2.png")));
   assert.deepEqual(shot, ["practice-2/truth/1", "practice-2/opus-5-6/1"]);
@@ -150,6 +157,70 @@ test("채점 결과가 없는 회차가 있으면 아무것도 쓰지 않는다"
   );
   assert.ok(!existsSync(at.dataFile));
   assert.ok(!existsSync(at.outDir));
+});
+
+test("meta.json 의 rerun 을 데이터로 옮긴다", async (t) => {
+  const { at } = workspace(t, {
+    metas: { "practice-2/opus-5-6/1": { rerun: "사용 한도" } },
+  });
+
+  await publish({ ...at, plans: ["practice-2"] });
+
+  const data = JSON.parse(readFileSync(at.dataFile, "utf8"));
+  assert.deepEqual(
+    data.runs.map(({ model, rerun }) => [model, rerun]),
+    [
+      ["opus-5-6", "사용 한도"],
+      ["gemini-4-neon", null],
+    ],
+  );
+});
+
+const rejectsUntouched = async (at, plans, message) => {
+  await assert.rejects(publish({ ...at, plans }), message);
+  assert.ok(!existsSync(at.dataFile));
+  assert.ok(!existsSync(at.outDir));
+};
+
+test("도면·모델마다 회차 번호가 다르면 아무것도 쓰지 않는다", async (t) => {
+  const ok = (plan, model, n) => row(plan, model, "ok", { n });
+  const uneven = [
+    // 한 모델의 회차가 적다
+    [ok("practice-2", "opus-5-6", 1), ok("practice-2", "opus-5-6", 2)].concat(
+      ok("practice-2", "opus-5-5", 1),
+    ),
+    // 한 도면에 한 모델이 통째로 없다
+    [
+      ok("practice-2", "opus-5-6", 1),
+      ok("practice-2", "opus-5-5", 1),
+      ok("practice-3", "opus-5-6", 1),
+    ],
+    // 개수는 같고 번호가 다르다
+    [ok("practice-2", "opus-5-6", 1), ok("practice-2", "opus-5-5", 2)],
+  ];
+  for (const rows of uneven) {
+    const { at } = workspace(t, { rows });
+    const plans = [...new Set(rows.map(({ plan }) => plan))];
+    await rejectsUntouched(at, plans, /회차 번호/);
+  }
+});
+
+test("회차 기록과 채점 결과의 run-failed 가 어긋나면 던진다", async (t) => {
+  for (const [name, status] of [
+    ["practice-2/opus-5-6/1", "run-failed"],
+    ["practice-2/gemini-4-neon/1", "ok"],
+  ]) {
+    const { at } = workspace(t, { metas: { [name]: { status } } });
+    await rejectsUntouched(at, ["practice-2"], /다시 채점/);
+  }
+});
+
+test("채점이 contract-failed 인 회차의 기록은 ok 다", async (t) => {
+  const { at } = workspace(t);
+
+  await publish({ ...at, plans: ["practice-3"] });
+
+  assert.ok(existsSync(at.dataFile));
 });
 
 test("결과가 없는 도면은 던진다", async (t) => {

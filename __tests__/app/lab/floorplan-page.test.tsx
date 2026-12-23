@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import FloorplanLabPage from "@/app/lab/floorplan/page";
+import FloorplanLabPage, { metadata } from "@/app/lab/floorplan/page";
 import { readLabData } from "@/lib/lab-data";
 import { fixture } from "../../lib/lab-fixture";
 
@@ -75,7 +75,7 @@ describe("/lab/floorplan", () => {
     expect(within(table).getAllByRole("row")).toHaveLength(1 + 24);
     expect(table).toHaveTextContent("코드 실행 실패");
     expect(table).toHaveTextContent("<b>no roof</b>");
-    expect(table).toHaveTextContent("답을 못 받음");
+    expect(table).toHaveTextContent("코드를 못 얻음");
     expect(table.querySelector("b")).toBeNull();
   });
 
@@ -86,6 +86,114 @@ describe("/lab/floorplan", () => {
       "src",
       "/lab-static/floorplan/plans/a.png",
     );
+  });
+
+  it("벽 말고 다른 항목을 결과 칸에 적는다", () => {
+    render(<FloorplanLabPage />);
+
+    const others = screen.getByTestId("differences");
+    expect(others).toHaveTextContent("성공한 회차는 Opus 5.5 5/6, Opus 5.6 6/6");
+    expect(others).toHaveTextContent("맞힌 가구 자리는");
+  });
+
+  it("다른 항목이 모두 같으면 한 줄로 적는다", () => {
+    const data = fixture();
+    for (const run of data.runs) {
+      run.status = "ok";
+      run.score = fixture().runs[0].score;
+    }
+    jest.mocked(readLabData).mockReturnValue(data);
+    render(<FloorplanLabPage />);
+
+    expect(screen.getByTestId("differences")).toHaveTextContent(
+      "문·창, 가구 자리, 걸어서 닿는 방의 수도 같았어요",
+    );
+  });
+
+  it("다시 부른 회차가 없으면 재시도 없이 불렀다고 쓴다", () => {
+    render(<FloorplanLabPage />);
+
+    expect(screen.getByText(/재시도 없이 한 번씩 불렀고/)).toBeInTheDocument();
+    expect(screen.queryByText("다시 부름")).toBeNull();
+  });
+
+  it("다시 부른 회차의 수와 이유를 데이터에서 적고 표에 표시한다", () => {
+    const data = fixture();
+    data.runs[0].rerun = "사용 한도";
+    data.runs[1].rerun = "사용 한도";
+    jest.mocked(readLabData).mockReturnValue(data);
+    render(<FloorplanLabPage />);
+
+    expect(
+      screen.getByText(/사용 한도 때문에 답을 못 받은 2번만 다시 불렀어요/),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/재시도 없이/)).toBeNull();
+    expect(screen.getAllByText("다시 부름")).toHaveLength(2);
+  });
+
+  it("회차 표는 도면, 모델, 회차 순서다", () => {
+    const data = fixture();
+    data.runs.reverse();
+    jest.mocked(readLabData).mockReturnValue(data);
+    render(<FloorplanLabPage />);
+
+    const rows = within(screen.getByRole("table", { name: "모든 회차" }))
+      .getAllByRole("rowheader")
+      .map((cell) => cell.textContent);
+    expect(rows.slice(0, 3)).toEqual([
+      "Opus 5.6도면 1 · 1회",
+      "Opus 5.6도면 1 · 2회",
+      "Opus 5.5도면 1 · 1회",
+    ]);
+    expect(rows.at(-1)).toBe("Gemini 4 Neon도면 3 · 2회");
+  });
+
+  it("채점의 뜻과 조건을 적는다", () => {
+    render(<FloorplanLabPage />);
+    const page = document.body;
+
+    expect(page).toHaveTextContent("평균 거리");
+    expect(page).toHaveTextContent("50cm 에서 잘라요");
+    expect(page).toHaveTextContent("벽이 벗어난 거리 (가운데 값)");
+    expect(page).toHaveTextContent("높이와 벽 두께는 따로 적어 줬어요");
+    expect(page).toHaveTextContent("2.25m 보다 얼마나 더 높은지는 안 봐요");
+    expect(page).toHaveTextContent("추론 강도는 모두 high");
+    expect(page).toHaveTextContent("3D 화면을 한 번 누른 뒤 WASD 로 걸어요");
+  });
+
+  it("추론 강도가 다르면 모델별로 적는다", () => {
+    const data = fixture();
+    data.models[2].effort = "medium";
+    jest.mocked(readLabData).mockReturnValue(data);
+    render(<FloorplanLabPage />);
+
+    expect(document.body).toHaveTextContent("GPT-6.3 Astra medium");
+    expect(document.body).not.toHaveTextContent("추론 강도는 모두");
+  });
+
+  it("시험한 날을 한국 시각으로 적고, 날을 넘기면 둘 다 적는다", () => {
+    const { unmount } = render(<FloorplanLabPage />);
+    expect(document.body).toHaveTextContent("시험한 날은 2026-12-24(");
+    unmount();
+
+    const data = fixture();
+    data.lastRanAt = "2026-12-24T16:00:00.000Z";
+    jest.mocked(readLabData).mockReturnValue(data);
+    render(<FloorplanLabPage />);
+    expect(document.body).toHaveTextContent(
+      "시험한 날은 2026-12-24 ~ 2026-12-25(",
+    );
+  });
+
+  it("공유 카드에 그림과 이 페이지의 제목을 넣는다", () => {
+    const image = expect.objectContaining({ url: "/opengraph-image" });
+
+    expect(metadata.openGraph?.images).toEqual([image]);
+    expect(metadata.twitter).toMatchObject({
+      card: "summary_large_image",
+      title: "평면도 한 장으로 3D 방 만들기 | 모델 시험실",
+      images: [image],
+    });
   });
 
   it("데이터가 없으면 페이지를 내지 않는다", () => {
@@ -108,7 +216,10 @@ describe("3D 로 걸어 보기", () => {
     render(<FloorplanLabPage />);
     const frame = openFrame();
 
-    expect(frame).toHaveAttribute("sandbox", "allow-scripts");
+    expect(frame).toHaveAttribute(
+      "sandbox",
+      "allow-scripts allow-pointer-lock",
+    );
     expect(frame).toHaveAttribute(
       "src",
       "/lab-static/floorplan/viewer.html?run=a/opus-5-6/1",

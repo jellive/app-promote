@@ -59,7 +59,11 @@ for (const [width, height] of [
       await expect(body).toHaveAttribute("data-view", "top");
       expect(await overflow(page)).toBe(0);
 
-      await models.getByRole("button", { name: "Opus 5.6" }).click();
+      // 모델의 성공 여부에 기대지 않게 다른 도면의 정답으로 바꾼다
+      await page
+        .getByRole("group", { name: "도면" })
+        .getByRole("button", { name: "도면 2" })
+        .click();
       await expect(iframe).toHaveCount(1);
       await expect(body).toHaveAttribute("data-state", "ready");
     });

@@ -16,6 +16,7 @@ const okRun = (
   reason: null,
   ms,
   top: true,
+  rerun: null,
   score: {
     walls: { hit, extra: 0.02, gap: 0.012 },
     openings: { ok: 4, total: 5, falseHoles: 1 },
@@ -39,6 +40,7 @@ const failedRun = (
   reason,
   ms: 9000,
   top: false,
+  rerun: null,
   score: null,
 });
 
@@ -81,7 +83,8 @@ export function fixture(): LabData {
   replace(failedRun("c", "gemini-4-neon", 1, "run-failed", "답이 비었다"));
   return {
     frozenCommit: "0d43081b6bdc7179d7800f602e4973ec41f1f089",
-    ranAt: "2026-12-24T01:02:03.000Z",
+    ranAt: "2026-12-23T16:00:00.000Z",
+    lastRanAt: "2026-12-23T18:00:00.000Z",
     rules: { tolerance: 0.05, heights: [0.3, 1.2, 2.25], furnitureMinIou: 0.5 },
     plans: PLANS.map((id) => ({
       id,

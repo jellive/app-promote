@@ -19,6 +19,7 @@ export type LabRun = {
   score: LabScore | null;
   ms: number;
   top: boolean; // 위에서 본 그림이 있는가
+  rerun: string | null; // 다시 부른 회차면 그 이유
 };
 
 export type LabPlan = {
@@ -43,7 +44,8 @@ export type LabModel = {
 
 export type LabData = {
   frozenCommit: string;
-  ranAt: string;
+  ranAt: string; // 첫 회차와 마지막 회차를 부른 시각
+  lastRanAt: string;
   rules: { tolerance: number; heights: number[]; furnitureMinIou: number };
   plans: LabPlan[];
   models: LabModel[];
@@ -134,7 +136,7 @@ export function verdict(data: LabData): {
   if (Math.abs(a - b) < SAME - 1e-9) {
     return {
       kind: "same",
-      text: `이 문제로는 둘의 정확도 차이가 나지 않았어요. ${numbers}`,
+      text: `${labelOf(data, NEWER)} 과 ${labelOf(data, OLDER)} 는 벽을 맞힌 비율에 차이가 나지 않았어요. ${numbers}`,
     };
   }
   // 화면에 적은 두 숫자의 차이와 같게 센다
@@ -147,4 +149,26 @@ export function verdict(data: LabData): {
     kind,
     text: `${numbers} 이 문제에서는 ${labelOf(data, NEWER)} 이 ${gap}%p ${word}.`,
   };
+}
+
+type Summary = ReturnType<typeof summarize>;
+
+// 벽 비율 말고 결과 칸에서 견주는 항목
+const OTHERS: [string, (summary: Summary) => string][] = [
+  ["성공한 회차는", (s) => `${s.ok}/${s.runs}`],
+  ["벽이 벗어난 거리(가운데 값)는", (s) => centimeters(s.wallGapMedian)],
+  ["맞힌 문·창은", (s) => `${s.openings.ok}/${s.openings.total}`],
+  ["맞힌 가구 자리는", (s) => `${s.furniture.ok}/${s.furniture.total}`],
+  ["걸어서 닿는 방은", (s) => `${s.walk.reached}/${s.walk.total}`],
+];
+
+// 두 Opus 의 화면에 찍히는 값이 다른 항목만 문장 조각으로 돌려준다
+export function otherDifferences(data: LabData) {
+  const [newer, older] = [NEWER, OLDER].map((id) => summarize(data, id));
+  return OTHERS.flatMap(([name, value]) => {
+    const [a, b] = [value(older), value(newer)];
+    return a === b
+      ? []
+      : [`${name} ${labelOf(data, OLDER)} ${a}, ${labelOf(data, NEWER)} ${b}`];
+  });
 }

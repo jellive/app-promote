@@ -11,7 +11,7 @@ import {
 
 const STATUS: Record<LabStatus, string> = {
   ok: "성공",
-  "run-failed": "답을 못 받음",
+  "run-failed": "코드를 못 얻음",
   "contract-failed": "코드 실행 실패",
 };
 const HINTS: Record<string, string> = {
@@ -48,7 +48,7 @@ function Summary({ data }: { data: LabData }) {
       "벽 일치 (가장 낮음~높음)",
       (s) => `${percent(s.wallHitMin)}~${percent(s.wallHitMax)}`,
     ],
-    ["벽이 벗어난 거리", (s) => centimeters(s.wallGapMedian)],
+    ["벽이 벗어난 거리 (가운데 값)", (s) => centimeters(s.wallGapMedian)],
     ["맞힌 문·창", (s) => `${s.openings.ok}/${s.openings.total}`],
     ["맞힌 가구 자리", (s) => `${s.furniture.ok}/${s.furniture.total}`],
     ["걸어서 닿는 방", (s) => `${s.walk.reached}/${s.walk.total}`],
@@ -123,6 +123,13 @@ function Scores({ score }: { score: NonNullable<LabRun["score"]> }) {
 }
 
 function AllRuns({ data }: { data: LabData }) {
+  const planAt = (run: LabRun) =>
+    data.plans.findIndex(({ id }) => id === run.plan);
+  const modelAt = (run: LabRun) =>
+    data.models.findIndex(({ id }) => id === run.model);
+  const runs = [...data.runs].sort(
+    (p, q) => planAt(p) - planAt(q) || modelAt(p) - modelAt(q) || p.n - q.n,
+  );
   return (
     <Scroll>
       <table
@@ -150,18 +157,20 @@ function AllRuns({ data }: { data: LabData }) {
           </tr>
         </thead>
         <tbody>
-          {data.runs.map((run) => {
-            const plan = data.plans.findIndex(({ id }) => id === run.plan) + 1;
+          {runs.map((run) => {
             const files = `/lab-static/floorplan/runs/${run.plan}/${run.model}/${run.n}`;
             return (
               <tr key={files}>
                 <th scope="row" className={STICKY}>
                   <div>{labelOf(data, run.model)}</div>
                   <div className="text-xs">
-                    도면 {plan} · {run.n}회
+                    도면 {planAt(run) + 1} · {run.n}회
                   </div>
                 </th>
-                <td className={CELL}>{STATUS[run.status]}</td>
+                <td className={CELL}>
+                  {STATUS[run.status]}
+                  {run.rerun && <div className="text-xs">다시 부름</div>}
+                </td>
                 {run.score ? (
                   <Scores score={run.score} />
                 ) : (
@@ -194,6 +203,8 @@ export function ScoreTable({ data }: { data: LabData }) {
       <p className="text-sm text-muted-foreground">
         벽 일치는 정답 벽 중 {data.rules.tolerance * 100}cm 안에 모델의 벽이
         있는 비율이에요. 없는 벽은 모델이 세운 벽 중 정답에 없는 비율이에요.
+        벗어남은 정답 벽에서 가장 가까운 모델 벽까지의 평균 거리예요. 자리마다
+        50cm 에서 잘라요.
         실패한 회차는 벽 일치 0%, 벗어남 50cm 로 세요. 표는 옆으로 밀어서 더 볼
         수 있어요.
       </p>
