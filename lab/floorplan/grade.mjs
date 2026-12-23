@@ -4,7 +4,7 @@
 //
 // scene.js 는 믿지 않는 코드다. 뷰어와 같은 격리 헤더를 걸고, 정해 둔 주소 말고는 모두 끊는다.
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { chromium } from "@playwright/test";
@@ -213,8 +213,10 @@ export async function gradeAll({
         const planPath = join(plansDir, `${plan}.json`);
         result = await grade(browser, planPath, scenePath);
       } else {
-        const reason = "답에서 scene.js 를 얻지 못했다";
-        result = { status: "run-failed", reason };
+        result = {
+          status: "run-failed",
+          reason: runFailure(dirname(scenePath)),
+        };
       }
       const { status, reason = null, score = null, stats = null } = result;
       rows.push({ plan, model, n, status, reason, score, stats });
@@ -223,6 +225,15 @@ export async function gradeAll({
     await browser?.close();
   }
   return rows;
+}
+
+// 왜 scene.js 가 없는지는 호출기가 meta.json 에 적는다
+function runFailure(runDir) {
+  const meta = join(runDir, "meta.json");
+  const { reason } = existsSync(meta)
+    ? JSON.parse(readFileSync(meta, "utf8"))
+    : {};
+  return reason ?? "답에서 scene.js 를 얻지 못했다";
 }
 
 // 도면 하나만 다시 채점했을 때: 그 도면의 줄만 갈아 끼운다
