@@ -215,7 +215,7 @@ test("격리 헤더는 정적 파일에만 붙는다", async ({ request }) => {
     (await request.get(path)).headers()["content-security-policy"];
   expect(await cspOf(`${FOLDER}runs/${TRUTH}/scene.js`)).toBe(CSP);
   expect(await cspOf("/")).toBeUndefined();
-  expect(await cspOf("/lab/floorplan")).toBeUndefined();
+  expect(await cspOf("/lab/floorplan")).toBe("frame-src 'self'");
 });
 
 test("열 수 없으면 빈 화면 대신 이유를 보인다", async ({ page }) => {

@@ -9,6 +9,27 @@ const overflow = (page: Page) =>
       document.documentElement.clientWidth,
   );
 
+test("모델 코드가 3D 화면을 바깥 주소로 옮기지 못한다", async ({ page }) => {
+  let escapes = 0;
+  await page.route("https://outside.example/**", (route) => {
+    escapes++;
+    return route.fulfill({ contentType: "text/html", body: "바깥" });
+  });
+  await page.route("**/runs/**/scene.js", async (route) =>
+    route.fulfill({
+      response: await route.fetch(),
+      body: `export function createScene() { location.href = "https://outside.example/"; }`,
+    }),
+  );
+  await page.goto("/lab/floorplan");
+  await page.getByRole("button", { name: "3D 로 걸어 보기" }).click();
+  // 준비됐다는 말이 10초 동안 없으면 뜬다. 그때면 옮겨 가기는 이미 끝났다.
+  await expect(page.getByTestId("viewer-fallback")).toBeVisible({
+    timeout: 15_000,
+  });
+  expect(escapes).toBe(0);
+});
+
 for (const [width, height] of [
   [1440, 900],
   [393, 852],

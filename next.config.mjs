@@ -55,6 +55,13 @@ const nextConfig = {
           value,
         })),
       },
+      {
+        // 3D 화면(iframe) 안의 모델 코드가 자기 화면을 바깥 주소로 옮기지 못하게 한다
+        source: "/lab/:path*",
+        headers: [
+          { key: "Content-Security-Policy", value: "frame-src 'self'" },
+        ],
+      },
     ];
   },
 
