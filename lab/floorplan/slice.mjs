@@ -116,6 +116,9 @@ function eachTriangle(THREE, scene, visit) {
   }
 }
 
+// three 는 transparent 가 꺼진 재질을 opacity 와 상관없이 불투명하게 그린다
+const opacityOf = ({ transparent, opacity }) => (transparent ? opacity : 1);
+
 // three 가 그리는 범위와 같다: 재질이 배열이면 묶음마다 짝이 되는 재질로, 하나면 통째로.
 function drawnParts({ geometry, material }, ids, isGlass) {
   const { index, attributes, drawRange } = geometry;
@@ -127,9 +130,11 @@ function drawnParts({ geometry, material }, ids, isGlass) {
       }))
     : [{ start: 0, count: Infinity, material }];
   return groups
-    .filter((g) => g.material?.visible && g.material.opacity > HIDDEN_OPACITY)
-    .map(({ start, count, material: { transparent, opacity } }) => {
-      const isSeeThrough = transparent && opacity < GLASS_OPACITY;
+    .filter(
+      (g) => g.material?.visible && opacityOf(g.material) > HIDDEN_OPACITY,
+    )
+    .map(({ start, count, material }) => {
+      const isSeeThrough = opacityOf(material) < GLASS_OPACITY;
       return {
         ids,
         kind: ids.length

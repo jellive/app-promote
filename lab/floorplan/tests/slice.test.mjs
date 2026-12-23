@@ -91,6 +91,10 @@ test("비쳐 보이는 재질은 유리, 거의 안 보이는 재질은 없는 �
     kinds(wall(new THREE.MeshBasicMaterial({ opacity: 0.3 }))),
     WALL,
   );
+  assert.deepEqual(
+    kinds(wall(new THREE.MeshBasicMaterial({ opacity: 0 }))),
+    WALL,
+  );
 });
 
 test("자신·조상·재질 중 하나라도 꺼져 있으면 없는 것", () => {
