@@ -123,7 +123,7 @@ test("재서 푸는 도면은 가로·세로 전체 길이가 있어야 축척�
   assert.ok(names([dim("x", "outer.0", "d1.start"), height]).length > 0);
 });
 
-for (const id of ["practice", "practice-2", "practice-3"]) {
+for (const id of ["practice", "practice-2", "practice-3", "a", "b", "c"]) {
   test(`${id} 도면은 풀 수 있다`, () => {
     assert.deepEqual(undetermined(read(id)), []);
   });
