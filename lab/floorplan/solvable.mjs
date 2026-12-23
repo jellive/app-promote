@@ -3,7 +3,9 @@ import { anchors, isOnMiddle, pointOn, walls } from "./plan.mjs";
 
 // 그림에 숫자로 적히는 것 전부. drawSvg 가 이 목록을 그대로 그리고 undetermined 가 이 목록만 근거로 쓴다.
 // side "label" 은 치수선 대신 이름표에 적힌다: 가구 이름 아래 가로×세로, START 옆 (x, y).
+// measured 도면의 이름표에는 숫자가 없다.
 export function writtenDims(plan) {
+  if (plan.measured) return plan.dims;
   const label = (axis, from, to) => ({ axis, from, to, side: "label" });
   return [
     ...plan.dims,
@@ -19,6 +21,10 @@ export function writtenDims(plan) {
 // 그림만으로 정해지지 않는 좌표 이름(`<anchors 이름>.<축>`)
 export function undetermined(plan) {
   const at = anchors(plan);
+  // 가로·세로 전체 길이가 적혀 있으면 축척을 알아 나머지는 그림에서 잰다
+  if (plan.measured && ["x", "y"].every((axis) => hasFullDim(plan, at, axis))) {
+    return [];
+  }
   const all = walls(plan);
   const same = []; // [좌표, 좌표]: 둘의 차를 알므로 하나를 알면 다른 하나도 안다
   const onSlant = []; // [안벽 끝, 벽]: 비스듬한 벽에 닿은 끝. 벽 양 끝과 한 축을 알면 다른 축도 안다
@@ -82,6 +88,14 @@ export function undetermined(plan) {
   return Object.keys(at)
     .flatMap((point) => [`${point}.x`, `${point}.y`])
     .filter((name) => !known.has(name));
+}
+
+function hasFullDim(plan, at, axis) {
+  const i = axis === "x" ? 0 : 1;
+  const full = Math.max(...plan.outer.map((p) => p[i]));
+  return plan.dims.some(
+    (d) => d.axis === axis && Math.abs(at[d.to][i] - at[d.from][i]) === full,
+  );
 }
 
 const MIN_CONTACT = 100; // mm, 이보다 짧게 닿으면 그림에서 붙었는지 알아보기 어렵다

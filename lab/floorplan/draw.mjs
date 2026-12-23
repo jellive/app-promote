@@ -115,8 +115,15 @@ export function drawSvg(plan) {
       `<rect x="${X(f.x)}" y="${Y(f.y + f.d)}" width="${round(f.w * scale)}" height="${round(f.d * scale)}" fill="#f1f1f1" stroke="${ITEM}" stroke-width="2"/>`,
     );
     const [cx, cy] = onPage([f.x + f.w / 2, f.y + f.d / 2]);
-    text(cx, cy - 12, f.label, `font-size="19" font-weight="700"`);
-    text(cx, cy + 12, `${f.w}×${f.d}`, `font-size="19"`);
+    text(
+      cx,
+      plan.measured ? cy : cy - 12,
+      f.label,
+      `font-size="19" font-weight="700" ${HALO}`,
+    );
+    if (!plan.measured) {
+      text(cx, cy + 12, `${f.w}×${f.d}`, `font-size="19" ${HALO}`);
+    }
   }
 
   for (const r of plan.rooms) {
@@ -177,7 +184,7 @@ export function drawSvg(plan) {
   text(
     sx + 16,
     sy,
-    `START (${plan.start.join(", ")})`,
+    plan.measured ? "START" : `START (${plan.start.join(", ")})`,
     `font-size="20" font-weight="700" fill="#0a7d2c" text-anchor="start" ${HALO}`,
   );
 
@@ -239,9 +246,13 @@ function legendLines(plan) {
   return [
     `단위 mm · 천장 ${plan.ceiling} · 문 머리 ${DOOR_HEAD} (문은 바닥부터 뚫림) · 창턱 ${WINDOW_SILL} · 창 머리 ${WINDOW_HEAD}`,
     `벽 두께: 바깥벽 ${plan.outerThickness} · 안벽 ${plan.innerThickness}   |   검은 띠 = 벽 · 빈틈과 호 = 문 · 겹선 = 창 · 회색 상자 = 가구`,
-    `치수의 기준: 바깥벽은 바깥면 · 안벽은 중심선(빨간 일점쇄선) · 문과 창은 뚫린 자리의 양 끝 · 가구는 상자의 변`,
+    plan.measured
+      ? `파란 숫자는 집 바깥면의 전체 길이다 · 나머지 길이는 그림에서 재어 구한다 (그림은 어디서나 축척이 같다)`
+      : `치수의 기준: 바깥벽은 바깥면 · 안벽은 중심선(빨간 일점쇄선) · 문과 창은 뚫린 자리의 양 끝 · 가구는 상자의 변`,
     `안벽 중심선은 맞닿은 벽의 두께 가운데까지 이어진다 · 비스듬해 보이는 벽 말고는 모두 정확히 가로·세로다`,
-    `가구 이름 아래 숫자 = 가로(x)×세로(y) · 벽에 붙여 그린 가구는 벽과 틈이 없다 · 괄호 (x, y) = 원점에서 잰 자리`,
+    plan.measured
+      ? `빨간 일점쇄선 = 안벽의 중심선 · 벽에 붙여 그린 가구는 벽과 틈이 없다 · 가구는 회색 상자의 변까지다`
+      : `가구 이름 아래 숫자 = 가로(x)×세로(y) · 벽에 붙여 그린 가구는 벽과 틈이 없다 · 괄호 (x, y) = 원점에서 잰 자리`,
   ];
 }
 

@@ -4,11 +4,12 @@ import { test } from "node:test";
 import { parsePlan } from "../plan.mjs";
 import { undetermined } from "../solvable.mjs";
 
-const practice = parsePlan(
-  JSON.parse(
-    readFileSync(new URL("../plans/practice.json", import.meta.url), "utf8"),
-  ),
-);
+const read = (id) =>
+  parsePlan(
+    JSON.parse(
+      readFileSync(new URL(`../plans/${id}.json`, import.meta.url), "utf8"),
+    ),
+  );
 
 const dim = (axis, from, to, side = axis === "x" ? "bottom" : "left") => ({
   axis,
@@ -111,6 +112,19 @@ test("가구는 벽에 100mm 이상 닿아야 붙은 것이고, 문 자리는 �
   assert.deepEqual(withOpening("window", 1200), []); // 창 자리에는 벽 테두리가 보인다
 });
 
-test("practice 도면은 풀 수 있다", () => {
-  assert.deepEqual(undetermined(practice), []);
+test("재서 푸는 도면은 가로·세로 전체 길이가 있어야 축척을 안다", () => {
+  const [width, height] = roomJson.dims;
+  const names = (dims) =>
+    undetermined(parsePlan({ ...roomJson, measured: true, dims }));
+  assert.deepEqual(names([width, height]), []);
+  assert.ok(names([width]).includes("w1.a.x"));
+  assert.ok(names([height]).includes("w1.a.x"));
+  // 전체가 아닌 길이는 축척을 재기에 짧다
+  assert.ok(names([dim("x", "outer.0", "d1.start"), height]).length > 0);
 });
+
+for (const id of ["practice", "practice-2", "practice-3"]) {
+  test(`${id} 도면은 풀 수 있다`, () => {
+    assert.deepEqual(undetermined(read(id)), []);
+  });
+}

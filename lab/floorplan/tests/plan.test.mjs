@@ -274,6 +274,7 @@ test("형식이 틀리면 필드 이름을 담아 던진다", () => {
   const cases = [
     [{ outerThickness: "200" }, /outerThickness/],
     [{ ceiling: undefined }, /ceiling/],
+    [{ measured: "yes" }, /measured/],
     [{ outer: [...boxJson.outer].reverse() }, /outer/], // 시계 방향
     [{ outer: boxJson.outer.map(([x, y]) => [x + 100, y]) }, /outer/], // 원점 아님
     [{ openings: [{ ...door, wall: "w9" }] }, /openings\[0\]\.wall/],

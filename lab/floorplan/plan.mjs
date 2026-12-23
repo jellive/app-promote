@@ -248,6 +248,10 @@ function checkShape(plan) {
   if (typeof plan.id !== "string" || !/^[a-z0-9-]+$/.test(plan.id)) {
     fail("id", "소문자·숫자·- 여야 한다");
   }
+  // true 면 전체 길이만 적고 나머지는 그림에서 재게 하는 도면이다
+  if (plan.measured !== undefined && typeof plan.measured !== "boolean") {
+    fail("measured", "true|false 여야 한다");
+  }
   length(plan.ceiling, "ceiling", Math.max(DOOR_HEAD, WINDOW_HEAD));
   length(plan.outerThickness, "outerThickness");
   length(plan.innerThickness, "innerThickness");

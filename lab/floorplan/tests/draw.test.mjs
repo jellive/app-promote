@@ -5,11 +5,13 @@ import { drawSvg } from "../draw.mjs";
 import { anchors, parsePlan } from "../plan.mjs";
 import { writtenDims } from "../solvable.mjs";
 
-const practice = parsePlan(
-  JSON.parse(
-    readFileSync(new URL("../plans/practice.json", import.meta.url), "utf8"),
-  ),
-);
+const read = (id) =>
+  parsePlan(
+    JSON.parse(
+      readFileSync(new URL(`../plans/${id}.json`, import.meta.url), "utf8"),
+    ),
+  );
+const practice = read("practice");
 const without = (k) =>
   parsePlan({ ...practice, dims: practice.dims.filter((_, i) => i !== k) });
 
@@ -152,4 +154,22 @@ test("범례에 높이·두께와 치수를 재는 기준이 있다", () => {
   ]) {
     assert.ok(texts.includes(word), word);
   }
+});
+
+test("재서 푸는 도면에는 전체 길이와 범례 말고 답이 되는 숫자가 없다", () => {
+  const plan = read("practice-3");
+  const svg = drawSvg(plan);
+  assert.deepEqual(misplaced(plan, svg), []);
+  const texts = textsOf(plan);
+  const withNumber = texts.filter((t) => /\d/.test(t));
+  const legend = withNumber.filter((t) => /천장|벽 두께/.test(t));
+  assert.equal(legend.length, 2);
+  assert.deepEqual(
+    withNumber.filter((t) => !legend.includes(t)).sort(),
+    ["12800", "9600", "원점 (0, 0)"].sort(),
+  );
+  assert.ok(texts.includes("START"));
+  assert.ok(plan.furniture.every((f) => texts.includes(f.label)));
+  assert.ok(texts.some((t) => t.includes("그림에서 재")));
+  assert.ok(!textsOf(practice).some((t) => t.includes("그림에서 재")));
 });
