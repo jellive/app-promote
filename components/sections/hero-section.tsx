@@ -245,7 +245,8 @@ export function HeroSection() {
                     </div>
                     <div className="pl-4">
                       <span className="text-secondary">projects</span>:{" "}
-                      <span className="text-accent">24</span>,
+                      <span className="text-accent">{projectsData.length}</span>
+                      ,
                     </div>
                     <div className="pl-4">
                       <span className="text-secondary">tests</span>:{" "}
