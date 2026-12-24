@@ -5,6 +5,7 @@
 
 import { render, screen } from "@testing-library/react";
 import { HeroSection } from "@/components/sections/hero-section";
+import { projectsData } from "@/data/projects";
 
 describe("HeroSection", () => {
   describe("Profile Information", () => {
@@ -21,11 +22,11 @@ describe("HeroSection", () => {
       expect(elements.length).toBeGreaterThan(0);
     });
 
-    it("should render intro mentioning 24 projects", () => {
-      render(<HeroSection />);
-      // Use getAllByText since "24" appears multiple times in the hero section
-      const elements = screen.getAllByText(/24/);
-      expect(elements.length).toBeGreaterThan(0);
+    it("코드 블록과 통계 칸이 지금 프로젝트 수를 말한다", () => {
+      const { container } = render(<HeroSection />);
+      const count = projectsData.length;
+      expect(container).toHaveTextContent(`projects: ${count},`);
+      expect(container).toHaveTextContent(`${count}PROJECTS`);
     });
   });
 
