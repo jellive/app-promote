@@ -3,7 +3,7 @@
 ## Stack
 
 - **Next.js 15** (Pages → App Router migrated)
-- **Yarn 4.5.0 with PnP** (`nodeLinker: pnp`)
+- **Yarn 4.19.0 with PnP** (`nodeLinker: pnp`)
 - **TypeScript 5.x**
 - **Tailwind CSS + shadcn/ui** components
 - **Vercel** auto-deploy on main push (~30s TTFB after push)

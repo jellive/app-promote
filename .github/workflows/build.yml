@@ -23,13 +23,13 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v6
         with:
-          node-version: "20"
+          node-version: "24"
 
       - name: Enable Corepack
         run: corepack enable
 
       - name: Setup Yarn
-        run: corepack prepare yarn@4.5.0 --activate
+        run: corepack prepare yarn@4.19.0 --activate
 
       - name: Get yarn cache directory path
         id: yarn-cache-dir-path
