@@ -62,39 +62,3 @@ describe("Image Optimization Configuration", () => {
     });
   });
 });
-
-// TODO: Enable these tests when screenshot images are added to the project
-describe.skip("Image Directory Structure (Future Feature)", () => {
-  const projectIds = [
-    "cookting",
-    "dev-utils-hub",
-    "cert-sync-manager",
-    "chzzk-obs",
-    "namuwiki-linker",
-    "jellmodoro",
-    "wecanner",
-    "jell-utils",
-  ];
-
-  it("should have screenshots directory", () => {
-    const screenshotsPath = path.join(process.cwd(), "public", "screenshots");
-    expect(fs.existsSync(screenshotsPath)).toBe(true);
-  });
-
-  it("should have tech-icons directory", () => {
-    const techIconsPath = path.join(process.cwd(), "public", "tech-icons");
-    expect(fs.existsSync(techIconsPath)).toBe(true);
-  });
-
-  projectIds.forEach((projectId) => {
-    it(`should have directory for ${projectId}`, () => {
-      const projectPath = path.join(
-        process.cwd(),
-        "public",
-        "screenshots",
-        projectId,
-      );
-      expect(fs.existsSync(projectPath)).toBe(true);
-    });
-  });
-});
