@@ -43,7 +43,7 @@
     "@testing-library/user-event": "^14.6.6",
     "@types/identity-obj-proxy": "^3",
     "@types/jest": "^30.0.0",
-    "@types/node": "^20",
+    "@types/node": "^24.19.5",
     "@types/react": "^18",
     "@types/react-dom": "^18",
     "autoprefixer": "^10.5.4",
@@ -80,6 +80,6 @@
   },
   "packageManager": "yarn@4.5.0",
   "engines": {
-    "node": "22.x"
+    "node": "24.x"
   }
 }
