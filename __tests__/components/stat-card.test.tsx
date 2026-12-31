@@ -71,7 +71,7 @@ describe("StatCard", () => {
         />,
       );
       const card = screen.getByTestId("stat-card");
-      expect(card).toHaveClass("bg-gradient-to-br");
+      expect(card).toHaveClass("bg-linear-to-br");
     });
   });
 

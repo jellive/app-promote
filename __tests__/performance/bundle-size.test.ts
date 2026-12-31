@@ -87,22 +87,3 @@ describe("Build Output Analysis", () => {
     }
   });
 });
-
-describe("Tailwind CSS Optimization", () => {
-  let tailwindConfig: string;
-
-  beforeAll(() => {
-    const tailwindPath = path.join(process.cwd(), "tailwind.config.ts");
-    if (fs.existsSync(tailwindPath)) {
-      tailwindConfig = fs.readFileSync(tailwindPath, "utf-8");
-    }
-  });
-
-  it("should have content paths configured for purging", () => {
-    if (tailwindConfig) {
-      expect(tailwindConfig).toContain("content:");
-    } else {
-      expect(true).toBe(true);
-    }
-  });
-});

@@ -446,7 +446,7 @@ function ArchitectureSection({ project }: { project: Project }) {
                 className="flex items-start gap-3 stagger-fade-in"
                 style={{ animationDelay: `${0.95 + index * 0.05}s` }}
               >
-                <span className="mt-1 w-2 h-2 flex-shrink-0 bg-foreground border border-foreground" />
+                <span className="mt-1 w-2 h-2 shrink-0 bg-foreground border border-foreground" />
                 <span className="text-muted-foreground leading-relaxed">
                   {decision}
                 </span>

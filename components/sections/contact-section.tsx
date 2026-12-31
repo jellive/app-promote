@@ -281,7 +281,7 @@ export function ContactSection() {
                   required
                   className={cn(
                     "w-full px-4 py-3 border-2 border-foreground bg-background font-mono",
-                    "focus:outline-none focus:border-primary focus:brutal-shadow-sm",
+                    "focus:outline-hidden focus:border-primary focus:brutal-shadow-sm",
                     "transition-all",
                   )}
                   placeholder="홍길동"
@@ -304,7 +304,7 @@ export function ContactSection() {
                   required
                   className={cn(
                     "w-full px-4 py-3 border-2 border-foreground bg-background font-mono",
-                    "focus:outline-none focus:border-primary focus:brutal-shadow-sm",
+                    "focus:outline-hidden focus:border-primary focus:brutal-shadow-sm",
                     "transition-all",
                   )}
                   placeholder="example@email.com"
@@ -327,7 +327,7 @@ export function ContactSection() {
                   rows={6}
                   className={cn(
                     "w-full px-4 py-3 border-2 border-foreground bg-background font-mono resize-none",
-                    "focus:outline-none focus:border-primary focus:brutal-shadow-sm",
+                    "focus:outline-hidden focus:border-primary focus:brutal-shadow-sm",
                     "transition-all",
                   )}
                   placeholder="문의 내용을 입력해 주세요..."

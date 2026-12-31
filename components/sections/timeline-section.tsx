@@ -114,14 +114,14 @@ export function TimelineSection() {
                 className="flex gap-6 mb-8"
               >
                 {/* 연도 레이블 */}
-                <div className="flex-shrink-0 w-20 pt-1">
+                <div className="shrink-0 w-20 pt-1">
                   <span className="font-mono font-bold text-lg text-primary">
                     {year}
                   </span>
                 </div>
 
                 {/* 세로선 */}
-                <div className="flex-shrink-0 flex flex-col items-center">
+                <div className="shrink-0 flex flex-col items-center">
                   <div className="w-3 h-3 rounded-full bg-primary border-2 border-background mt-1.5" />
                   <div className="w-0.5 bg-border flex-1 mt-1" />
                 </div>

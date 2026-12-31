@@ -7,6 +7,9 @@ const withBundleAnalyzer = bundleAnalyzer({
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // PnP 에는 node_modules 가 없어, next dev 가 만드는 AGENTS.md 의 안내가 맞지 않는다
+  agentRules: false,
+
   images: {
     // Enable modern image formats for better compression
     formats: ["image/webp", "image/avif"],
