@@ -110,6 +110,38 @@ describe("첫 화면의 건물", () => {
     expect(cookting).toHaveFocus();
   });
 
+  it("건물 밖에서 누른 Esc 는 안내문을 닫지도 초점을 옮기지도 않는다", async () => {
+    render(<HomePage />);
+    await userEvent.click(sign(/^쿡팅/));
+    const message = screen.getByLabelText("메시지");
+    await userEvent.click(message);
+    await userEvent.keyboard("{Escape}");
+    expect(message).toHaveFocus();
+    expect(notice("쿡팅")).toBeInTheDocument();
+  });
+
+  it("초점을 받은 곳이 없을 때도 Esc 로 닫힌다", async () => {
+    show();
+    const cookting = sign(/^쿡팅/);
+    await userEvent.click(cookting);
+    cookting.blur();
+    expect(document.body).toHaveFocus();
+    await userEvent.keyboard("{Escape}");
+    expect(notice("쿡팅")).toBeNull();
+    expect(cookting).toHaveFocus();
+  });
+
+  it("진열창을 누르면 이름이 있는 간판이 초점을 받는다", async () => {
+    show();
+    const cookting = sign(/^쿡팅/);
+    const pane = document.querySelector<HTMLElement>(
+      'a[aria-hidden="true"][href="/projects/cookting"]',
+    )!;
+    await userEvent.click(pane);
+    expect(notice("쿡팅")).toBeInTheDocument();
+    expect(cookting).toHaveFocus();
+  });
+
   it("닫기 단추도 닫고 초점을 돌려준다", async () => {
     show();
     const cookting = sign(/^쿡팅/);

@@ -4,6 +4,7 @@ import {
   Fragment,
   useCallback,
   useEffect,
+  useRef,
   useState,
   type MouseEvent,
 } from "react";
@@ -33,6 +34,9 @@ const ORDER = {
 };
 
 const leafletId = (id: string) => `leaflet-${id}`;
+
+const focusSign = (id: string, options?: FocusOptions) =>
+  document.getElementById(`shop-${id}`)?.focus(options);
 
 interface OpenProps {
   isOpen: boolean;
@@ -105,7 +109,13 @@ function Front({
         <Link
           href={`/projects/${shop.id}`}
           prefetch={false}
-          onClick={open.onOpen}
+          onClick={(event) => {
+            open.onOpen(event);
+            // 누르면 이름 없는 이 링크가 초점을 받는다. 새 탭으로 열 때는 그대로 둔다
+            if (event.defaultPrevented) {
+              focusSign(shop.id, { preventScroll: true });
+            }
+          }}
           tabIndex={-1}
           aria-hidden="true"
           className="relative block h-[max(13.125rem,46vw)] overflow-hidden border-9 border-b-22 border-frame glass desk:h-65.5"
@@ -153,12 +163,13 @@ function Window({ shop, ...open }: { shop: WindowShop } & OpenProps) {
 
 export function Building({ floors }: { floors: FloorView[] }) {
   const [openId, setOpenId] = useState<string | null>(null);
+  const building = useRef<HTMLElement>(null);
   const router = useRouter();
 
   const close = useCallback(() => {
     if (!openId) return;
     setOpenId(null);
-    document.getElementById(`shop-${openId}`)?.focus();
+    focusSign(openId);
   }, [openId]);
 
   useEffect(() => {
@@ -167,7 +178,12 @@ export function Building({ floors }: { floors: FloorView[] }) {
       .getElementById(leafletId(openId))
       ?.scrollIntoView({ block: "nearest" });
     const listen = (event: KeyboardEvent) => {
-      if (event.key === "Escape") close();
+      if (event.key !== "Escape") return;
+      // 연락 양식처럼 건물 밖에 있는 초점은 빼앗지 않는다
+      const { activeElement, body } = document;
+      if (activeElement === body || building.current?.contains(activeElement)) {
+        close();
+      }
     };
     document.addEventListener("keydown", listen);
     return () => document.removeEventListener("keydown", listen);
@@ -201,7 +217,7 @@ export function Building({ floors }: { floors: FloorView[] }) {
     );
 
   return (
-    <main id="projects" className="@container flex flex-col">
+    <main ref={building} id="projects" className="@container flex flex-col">
       {floors.map(({ no, title, shops }) => {
         const fronts = shops.filter(({ shop }) => shop.kind === "front");
         const signs = shops.filter(({ shop }) => shop.kind === "sign");
