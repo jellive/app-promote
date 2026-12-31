@@ -4,12 +4,11 @@ import * as React from "react";
 import { useState } from "react";
 import {
   Mail,
-  Github,
   Send,
   MapPin,
-  Linkedin,
   MessageSquare,
 } from "lucide-react";
+import { Github, Linkedin } from "@/components/brand-icons";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 

@@ -3,7 +3,6 @@ import Link from "next/link";
 import Image from "next/image";
 import {
   ArrowLeft,
-  Github,
   ExternalLink,
   Apple,
   Package,
@@ -16,7 +15,6 @@ import {
   Video,
   Gamepad2,
   Workflow,
-  Chrome,
   Calendar,
   User,
   Trophy,
@@ -27,6 +25,7 @@ import {
   ImageIcon,
   Network,
 } from "lucide-react";
+import { Chrome, Github } from "@/components/brand-icons";
 import {
   getProjectById,
   projectsData,
