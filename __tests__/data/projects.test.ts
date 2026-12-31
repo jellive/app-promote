@@ -6,13 +6,7 @@
 import {
   ProjectType,
   ProjectStatus,
-  type TechStack,
-  type Feature,
-  type CodeStats,
   type Achievement,
-  type Screenshot,
-  type Links,
-  type Project,
   projectsData,
   getProjectById,
   getProjectsByStatus,

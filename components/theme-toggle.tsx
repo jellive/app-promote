@@ -5,18 +5,20 @@ import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { Button } from "@/components/ui/button";
 
+const subscribeNothing = () => () => {};
+
 /**
  * Theme toggle button component
  * Toggles between light and dark themes
  */
 export function ThemeToggle() {
   const { theme, setTheme, resolvedTheme } = useTheme();
-  const [mounted, setMounted] = React.useState(false);
-
-  // Avoid hydration mismatch
-  React.useEffect(() => {
-    setMounted(true);
-  }, []);
+  // 서버는 테마를 모른다. 서버와 첫 그림이 같아야 하므로 브라우저에서 붙은 뒤에만 테마를 읽는다.
+  const mounted = React.useSyncExternalStore(
+    subscribeNothing,
+    () => true,
+    () => false,
+  );
 
   const toggleTheme = () => {
     const currentTheme = resolvedTheme || theme;
