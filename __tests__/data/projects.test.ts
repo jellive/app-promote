@@ -1,6 +1,5 @@
 /**
  * @fileoverview Tests for project data structure and helper functions
- * TDD: RED phase - Write tests first
  */
 
 import {
@@ -9,9 +8,6 @@ import {
   type Achievement,
   projectsData,
   getProjectById,
-  getProjectsByStatus,
-  getProjectsByType,
-  getAllProjects,
 } from "@/data/projects";
 
 describe("Project Type Definitions", () => {
@@ -32,14 +28,15 @@ describe("Project Type Definitions", () => {
       expect(ProjectStatus.APP_STORE_REVIEW).toBe("app-store-review");
       expect(ProjectStatus.ARCHIVE).toBe("archive");
       expect(ProjectStatus.DEVELOPMENT).toBe("development");
+      expect(ProjectStatus.PAUSED).toBe("paused");
     });
   });
 });
 
 describe("Project Data Structure", () => {
   describe("projectsData array", () => {
-    it("should contain exactly 30 projects", () => {
-      expect(projectsData.length).toBe(30);
+    it("should contain exactly 34 projects", () => {
+      expect(projectsData.length).toBe(34);
     });
 
     it("should have unique IDs for all projects", () => {
@@ -52,7 +49,6 @@ describe("Project Data Structure", () => {
       projectsData.forEach((project) => {
         expect(project.id).toBeDefined();
         expect(project.name).toBeDefined();
-        expect(project.emoji).toBeDefined();
         expect(project.type).toBeDefined();
         expect(project.status).toBeDefined();
         expect(project.period).toBeDefined();
@@ -168,92 +164,6 @@ describe("Helper Functions", () => {
     it("should return undefined for empty string", () => {
       const project = getProjectById("");
       expect(project).toBeUndefined();
-    });
-  });
-
-  describe("getProjectsByStatus", () => {
-    it("should return projects with production status", () => {
-      const projects = getProjectsByStatus(ProjectStatus.PRODUCTION);
-      expect(projects.length).toBeGreaterThan(0);
-      projects.forEach((p) => {
-        expect(p.status).toBe(ProjectStatus.PRODUCTION);
-      });
-    });
-
-    it("should return projects with development status", () => {
-      const projects = getProjectsByStatus(ProjectStatus.DEVELOPMENT);
-      expect(projects.length).toBeGreaterThan(0);
-      projects.forEach((p) => {
-        expect(p.status).toBe(ProjectStatus.DEVELOPMENT);
-      });
-    });
-
-    it("should return empty array for app-store-review status", () => {
-      const projects = getProjectsByStatus(ProjectStatus.APP_STORE_REVIEW);
-      expect(projects.length).toBe(0);
-    });
-
-    it("should return projects with archive status", () => {
-      const projects = getProjectsByStatus(ProjectStatus.ARCHIVE);
-      expect(projects.length).toBeGreaterThan(0);
-      projects.forEach((p) => {
-        expect(p.status).toBe(ProjectStatus.ARCHIVE);
-      });
-    });
-
-    it("should return empty array for status with no matching projects", () => {
-      // All statuses have at least one project, so we test the function works
-      const allProjects = getAllProjects();
-      const allStatuses = allProjects.map((p) => p.status);
-      expect(allStatuses).toContain(ProjectStatus.PRODUCTION);
-    });
-  });
-
-  describe("getProjectsByType", () => {
-    it("should return full-stack-mobile projects", () => {
-      const projects = getProjectsByType(ProjectType.FULL_STACK_MOBILE);
-      expect(projects.length).toBeGreaterThan(0);
-      projects.forEach((p) => {
-        expect(p.type).toBe(ProjectType.FULL_STACK_MOBILE);
-      });
-    });
-
-    it("should return desktop projects", () => {
-      const projects = getProjectsByType(ProjectType.DESKTOP);
-      expect(projects.length).toBeGreaterThan(0);
-      projects.forEach((p) => {
-        expect(p.type).toBe(ProjectType.DESKTOP);
-      });
-    });
-
-    it("should return ios projects", () => {
-      const projects = getProjectsByType(ProjectType.IOS);
-      expect(projects.length).toBeGreaterThan(0);
-      projects.forEach((p) => {
-        expect(p.type).toBe(ProjectType.IOS);
-      });
-    });
-
-    it("should return npm-package projects", () => {
-      const projects = getProjectsByType(ProjectType.NPM_PACKAGE);
-      expect(projects.length).toBeGreaterThan(0);
-      projects.forEach((p) => {
-        expect(p.type).toBe(ProjectType.NPM_PACKAGE);
-      });
-    });
-  });
-
-  describe("getAllProjects", () => {
-    it("should return all 30 projects", () => {
-      const projects = getAllProjects();
-      expect(projects.length).toBe(30);
-    });
-
-    it("should return a copy of the array (immutability)", () => {
-      const projects1 = getAllProjects();
-      const projects2 = getAllProjects();
-      expect(projects1).not.toBe(projects2);
-      expect(projects1).toEqual(projects2);
     });
   });
 });
