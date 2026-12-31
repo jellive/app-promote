@@ -108,7 +108,7 @@ function Front({
           onClick={open.onOpen}
           tabIndex={-1}
           aria-hidden="true"
-          className="relative block h-52.5 overflow-hidden border-9 border-b-22 border-frame glass desk:h-65.5"
+          className="relative block h-[max(13.125rem,46vw)] overflow-hidden border-9 border-b-22 border-frame glass desk:h-65.5"
         >
           <Image
             src={`/app-screenshot/${leaflet.image.filename}`}
