@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { BUTTON as LARGE_BUTTON } from "@/components/building/styles";
 import { cn } from "@/lib/utils";
 import { TRUTH, defaultRun, labelOf, type LabData } from "@/lib/lab";
 
@@ -9,9 +10,9 @@ const BASE = "/lab-static/floorplan";
 const WAIT = 10_000; // ms. 뷰어의 ready 를 기다리는 시간
 
 const BUTTON =
-  "min-h-11 border-2 border-foreground px-4 py-2 font-mono text-sm font-bold disabled:opacity-40";
+  "min-h-11 border-2 border-ink px-4 py-2 font-bold disabled:opacity-40";
 const toggled = (isOn: boolean) =>
-  cn(BUTTON, isOn ? "bg-foreground text-background" : "bg-background");
+  cn(BUTTON, isOn ? "bg-ink text-paper" : "bg-paper");
 
 function Choices<T extends string | number>({
   label,
@@ -26,7 +27,7 @@ function Choices<T extends string | number>({
 }) {
   return (
     <div role="group" aria-label={label} className="flex flex-wrap gap-2">
-      <span aria-hidden="true" className="w-12 self-center text-sm font-bold">
+      <span aria-hidden="true" className="w-12 self-center font-bold">
         {label}
       </span>
       {options.map((option) => (
@@ -98,7 +99,7 @@ function Frame({
         src={src}
         title={title}
         sandbox="allow-scripts allow-pointer-lock"
-        className="block h-[70vh] min-h-[420px] w-full border-4 border-foreground bg-muted"
+        className="block h-[70vh] min-h-[420px] w-full border-2 border-line bg-tint"
       />
       <div className="flex flex-wrap gap-2">
         <button
@@ -132,7 +133,7 @@ function TopView({ path, alt }: { path: string; alt: string }) {
       width={1000}
       height={760}
       unoptimized
-      className="h-auto w-full border-4 border-foreground"
+      className="h-auto w-full border-2 border-line"
     />
   );
 }
@@ -141,9 +142,7 @@ export function RunViewer({ data }: { data: LabData }) {
   const first = data.plans[0].id;
   const [plan, setPlan] = useState(first);
   const [model, setModel] = useState(data.models[0].id);
-  const [n, setN] = useState(() =>
-    defaultRun(data, first, data.models[0].id),
-  );
+  const [n, setN] = useState(() => defaultRun(data, first, data.models[0].id));
   const [isOpen, setOpen] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -208,25 +207,20 @@ export function RunViewer({ data }: { data: LabData }) {
         />
       )}
       {!isTruth && (
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-soft">
           처음에는 벽이 덜 맞은 회차를 골라 둬요.
         </p>
       )}
 
       {unopened !== null || failure !== null ? (
         <div data-testid="viewer-fallback" className="space-y-3">
-          <div
-            role="status"
-            className="space-y-2 border-4 border-foreground bg-card p-4"
-          >
+          <div role="status" className="space-y-2 bg-tint p-4">
             <p className="font-bold">
               {unopened !== null
                 ? "이 회차는 실패해서 3D 로 열지 않아요."
                 : "3D 화면이 열리지 않아요."}
             </p>
-            <p className="break-all font-mono text-sm">
-              {unopened ?? failure}
-            </p>
+            <p className="break-all text-sm">{unopened ?? failure}</p>
             {unopened === null && (
               <button
                 type="button"
@@ -253,7 +247,7 @@ export function RunViewer({ data }: { data: LabData }) {
         <div className="space-y-3">
           <button
             type="button"
-            className="brutal-shadow hover-brutal min-h-12 border-4 border-foreground bg-secondary px-6 py-3 font-mono font-bold text-secondary-foreground"
+            className={cn(LARGE_BUTTON, "bg-red text-white")}
             onClick={() => setOpen(true)}
           >
             3D 로 걸어 보기
@@ -261,10 +255,10 @@ export function RunViewer({ data }: { data: LabData }) {
           {hasTop && <TopView path={path} alt={`${name} 위에서 본 그림`} />}
         </div>
       )}
-      <p className="text-sm text-muted-foreground">
-        위에서 본 그림에서 검정은 모델이 세운 벽, 파랑은 유리, 분홍은 정답이에요.
-        컴퓨터에서는 3D 화면을 한 번 누른 뒤 WASD 로 걸어요. 누르면 마우스로
-        둘러볼 수 있고 Esc 로 끝내요. 폰은 화면의 화살표로 걷고 끌어서
+      <p className="text-sm text-soft">
+        위에서 본 그림에서 검정은 모델이 세운 벽, 파랑은 유리, 분홍은
+        정답이에요. 컴퓨터에서는 3D 화면을 한 번 누른 뒤 WASD 로 걸어요. 누르면
+        마우스로 둘러볼 수 있고 Esc 로 끝내요. 폰은 화면의 화살표로 걷고 끌어서
         둘러봐요.
       </p>
     </div>

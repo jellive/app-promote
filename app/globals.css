@@ -6,368 +6,362 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  --font-heading: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
-  --font-body: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  /* 건물이 한 줄로 서는 폭, 돌출간판이 건물 옆으로 나오는 폭 */
+  --breakpoint-desk: 51.3125rem;
+  --breakpoint-wide: 85.0625rem;
 
-  --color-border: hsl(var(--border));
-  --color-input: hsl(var(--input));
-  --color-ring: hsl(var(--ring));
-  --color-background: hsl(var(--background));
-  --color-foreground: hsl(var(--foreground));
-  --color-primary: hsl(var(--primary));
-  --color-primary-foreground: hsl(var(--primary-foreground));
-  --color-secondary: hsl(var(--secondary));
-  --color-secondary-foreground: hsl(var(--secondary-foreground));
-  --color-destructive: hsl(var(--destructive));
-  --color-destructive-foreground: hsl(var(--destructive-foreground));
-  --color-muted: hsl(var(--muted));
-  --color-muted-foreground: hsl(var(--muted-foreground));
-  --color-accent: hsl(var(--accent));
-  --color-accent-foreground: hsl(var(--accent-foreground));
-  --color-popover: hsl(var(--popover));
-  --color-popover-foreground: hsl(var(--popover-foreground));
-  --color-card: hsl(var(--card));
-  --color-card-foreground: hsl(var(--card-foreground));
+  --font-body: var(--face-body), "Apple SD Gothic Neo", sans-serif;
+  --font-sign: var(--face-sign), var(--face-body), sans-serif;
+  --font-roof: var(--face-roof), var(--face-sign), sans-serif;
+  --font-jua: var(--face-jua), var(--face-sign), sans-serif;
+  --font-yeon: var(--face-yeon), var(--face-sign), sans-serif;
+  --font-bagel: var(--face-bagel), var(--face-sign), sans-serif;
+  --font-gugi: var(--face-gugi), var(--face-sign), sans-serif;
+  --font-song: var(--face-song), var(--face-sign), sans-serif;
+  --font-kirang: var(--face-kirang), var(--face-sign), sans-serif;
+  --font-mono: ui-monospace, Menlo, monospace;
 
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-lg: var(--radius);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-sm: calc(var(--radius) - 4px);
+  /* 간판 원색 */
+  --color-red: #e4002b;
+  --color-navy: #0a3a8c;
+  --color-yellow: #ffe14a;
+  --color-green: #0b7a3e;
+  --color-coal: #15191c;
+
+  /* 낮과 밤이 다른 것 */
+  --color-conc: var(--conc);
+  --color-road: var(--road);
+  --color-frame: var(--frame);
+  --color-paper: var(--paper);
+  --color-tint: var(--tint);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-link: var(--link);
+  --color-focus: var(--focus);
+}
+
+/* 등록해 두어야 해가 질 때 색과 불빛이 서서히 바뀐다 */
+@property --lit {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --sky {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #8ec9ea;
+}
+@property --tile {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #a9583f;
+}
+@property --grout {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #7d3a24;
+}
+@property --conc {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #c9c6bf;
+}
+@property --road {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #4b5157;
 }
 
 @layer base {
   :root {
-    /* Base Colors - Bold & Confident */
-    --background: 0 0% 100%;
-    --foreground: 0 0% 5%;
+    --lit: 0;
+    --sky: #8ec9ea;
+    --tile: #a9583f;
+    --grout: #7d3a24;
+    --conc: #c9c6bf;
+    --glass: #3f5c68;
+    --glass-shine: #58798a;
+    --frame: #dfe3e4;
+    --road: #4b5157;
+    --shade: #00000055;
 
-    /* Cards & Surfaces */
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 5%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 5%;
-
-    /* Primary - Electric Blue */
-    --primary: 217 91% 60%;
-    --primary-foreground: 0 0% 100%;
-
-    /* Secondary - Cyber Yellow */
-    --secondary: 48 100% 50%;
-    --secondary-foreground: 0 0% 5%;
-
-    /* Muted - Soft Gray */
-    --muted: 0 0% 96%;
-    --muted-foreground: 0 0% 40%;
-
-    /* Accent - Hot Pink */
-    --accent: 330 100% 60%;
-    --accent-foreground: 0 0% 100%;
-    /* Badge text — darkened same-hue tones for AA contrast on /20 wash backgrounds */
-    --primary-badge-text: 217 91% 40%;
-    --accent-badge-text: 330 100% 35%;
-
-    /* Destructive */
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 100%;
-
-    /* Borders & Inputs */
-    --border: 0 0% 15%;
-    --input: 0 0% 15%;
-    --ring: 217 91% 60%;
-    --radius: 0rem;
-
-    /* Chart Colors */
-    --chart-1: 217 91% 60%;
-    --chart-2: 48 100% 50%;
-    --chart-3: 330 100% 60%;
-    --chart-4: 142 76% 36%;
-    --chart-5: 25 95% 53%;
+    /* 안쪽 화면의 종이 */
+    --paper: #ffffff;
+    --tint: #eef1f2;
+    --ink: #15191c;
+    --soft: #4b5359;
+    --line: #cfd5d8;
+    --link: #0a3a8c;
+    --focus: #0a3a8c;
+    color-scheme: light;
   }
 
-  .dark {
-    /* Dark Mode - Deep Space */
-    --background: 240 10% 8%;
-    --foreground: 0 0% 98%;
+  /* 종이에는 늘 낮 색으로 찍는다 */
+  @media not print {
+    .dark {
+      --lit: 1;
+      --sky: #142036;
+      --tile: #5a3029;
+      --grout: #371a16;
+      --conc: #6d6c70;
+      --glass: #1b2733;
+      --glass-shine: #263646;
+      --frame: #8b9094;
+      --road: #23272c;
+      --shade: #000000aa;
 
-    --card: 240 8% 12%;
-    --card-foreground: 0 0% 98%;
-    --popover: 240 8% 12%;
-    --popover-foreground: 0 0% 98%;
-
-    /* Primary - Neon Blue */
-    --primary: 199 100% 60%;
-    --primary-foreground: 0 0% 5%;
-
-    /* Secondary - Neon Yellow */
-    --secondary: 48 100% 60%;
-    --secondary-foreground: 0 0% 5%;
-
-    --muted: 240 6% 20%;
-    --muted-foreground: 0 0% 70%;
-
-    /* Accent - Neon Pink */
-    --accent: 330 100% 70%;
-    --accent-foreground: 0 0% 5%;
-    /* Badge text — light same-hue tones for AA contrast on /20 wash in dark mode */
-    --primary-badge-text: 199 100% 60%;
-    --accent-badge-text: 330 100% 75%;
-
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 98%;
-
-    --border: 240 6% 25%;
-    --input: 240 6% 25%;
-    --ring: 199 100% 60%;
-  }
-}
-
-@layer base {
-  * {
-    @apply border-border;
-  }
-
-  button:not(:disabled),
-  [role="button"]:not(:disabled) {
-    cursor: pointer;
+      --paper: #20262c;
+      --tint: #2c343b;
+      --ink: #f3efe6;
+      --soft: #b9c0c5;
+      --line: #434d55;
+      --link: #ffe14a;
+      --focus: #ffe14a;
+      color-scheme: dark;
+    }
   }
 
   html {
-    @apply scroll-smooth;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    background: var(--road);
   }
 
   body {
-    @apply bg-background text-foreground;
-    font-family:
-      var(--font-manrope),
-      -apple-system,
-      BlinkMacSystemFont,
-      sans-serif;
-    transition: background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow-x: hidden;
+    background: var(--sky);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.6;
+    word-break: keep-all;
+    overflow-wrap: break-word;
   }
 
   h1,
   h2,
   h3,
-  h4,
-  h5,
-  h6 {
-    font-family: var(--font-manrope), sans-serif;
-    font-weight: 800;
-    letter-spacing: -0.02em;
+  h4 {
+    font-family: var(--font-sign);
+    font-weight: 400;
+    line-height: 1.15;
   }
 
-  code,
-  pre,
-  .font-mono {
-    font-family: var(--font-mono), monospace;
+  b,
+  strong,
+  th,
+  dt {
+    font-weight: 700;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  ::selection {
+    background: #ffe14a;
+    color: #15191c;
+  }
+
+  :focus-visible {
+    outline: 4px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  @media (width >= 51.3125rem) {
+    body {
+      font-size: 1.0625rem;
+    }
+  }
+
+  @media print {
+    html,
+    body {
+      background: #fff;
+    }
+
+    /* next-themes 가 html 에 직접 적는 값을 이긴다 */
+    html {
+      color-scheme: light !important;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+      transition:
+        --lit 0.6s,
+        --sky 0.6s,
+        --tile 0.6s,
+        --grout 0.6s,
+        --conc 0.6s,
+        --road 0.6s;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation: none !important;
+      transition: none !important;
+    }
   }
 }
 
-/* focus: 같은 앞말과 함께 쓰는 것만 @utility 로 둔다 */
-@utility brutal-shadow-sm {
-  box-shadow: 4px 4px 0 0 hsl(var(--foreground));
+/* 벽 */
+@utility brick {
+  --focus: #ffe14a;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 13px, var(--grout) 13px 15px),
+    repeating-linear-gradient(90deg, var(--tile) 0 47px, var(--grout) 47px 49px)
+      var(--tile);
 }
 
-/* Custom Utilities */
-@layer utilities {
-  /* Brutal Shadow */
-  .brutal-shadow {
-    box-shadow: 8px 8px 0 0 hsl(var(--foreground));
-  }
+/* 건물을 두르는 콘크리트 테와 옆 그림자 */
+@utility building-frame {
+  box-shadow: 0 0 0 6px var(--conc);
 
-  .brutal-shadow-lg {
-    box-shadow: 12px 12px 0 0 hsl(var(--foreground));
-  }
-
-  /* Neon Glow */
-  .neon-glow {
+  @media (width >= 51.3125rem) {
     box-shadow:
-      0 0 10px hsl(var(--primary)),
-      0 0 20px hsl(var(--primary) / 0.5),
-      0 0 40px hsl(var(--primary) / 0.3);
+      0 0 0 10px var(--conc),
+      18px 0 0 10px #0000002e;
   }
+}
 
-  .neon-text {
-    text-shadow:
-      0 0 10px hsl(var(--primary)),
-      0 0 20px hsl(var(--primary) / 0.8),
-      0 0 30px hsl(var(--primary) / 0.6);
-  }
+/* 옥상 간판을 받치는 철골 */
+@utility roof-legs {
+  background:
+    repeating-linear-gradient(90deg, #5b6166 0 8px, transparent 8px 86px),
+    linear-gradient(135deg, transparent 47%, #5b6166 47% 53%, transparent 53%) 0
+      0/86px 40px;
+}
 
-  /* Grid Pattern Background */
-  .grid-pattern {
-    background-image:
-      linear-gradient(hsl(var(--border)) 1px, transparent 1px),
-      linear-gradient(90deg, hsl(var(--border)) 1px, transparent 1px);
-    background-size: 24px 24px;
-  }
+@utility roof-board {
+  box-shadow:
+    0 0 calc(var(--lit) * 70px) calc(var(--lit) * 8px) #fff6d0aa,
+    0 6px 0 var(--shade);
+}
 
-  /* Noise Texture */
-  .noise-bg {
-    position: relative;
-  }
+/* 플렉스 간판. 밤에는 제 색으로 빛난다 */
+@utility signboard {
+  background: var(--sign-bg);
+  color: var(--sign-fg);
+  box-shadow:
+    inset 0 0 0 5px #ffffff2e,
+    inset 0 -7px 0 #00000026,
+    0 7px 0 var(--shade),
+    0 0 calc(var(--lit) * 34px) calc(var(--lit) * 3px)
+      var(--sign-glow, var(--sign-bg));
+}
 
-  .noise-bg::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-    opacity: 0.03;
-    pointer-events: none;
-  }
+/* 불이 꺼진 간판 */
+@utility signboard-off {
+  background: var(--sign-bg);
+  color: var(--sign-fg);
+  box-shadow:
+    inset 0 0 0 5px #0000001a,
+    0 7px 0 var(--shade);
+}
 
-  /* Animated Gradient Border */
-  .gradient-border {
-    position: relative;
-    background: hsl(var(--background));
-  }
+/* 간판 이름의 크기. 건물이 좁아지면 같은 비율로 줄어든다 */
+@utility sign-name {
+  font-size: calc(var(--sign-size) * 0.62px);
 
-  .gradient-border::before {
-    content: "";
-    position: absolute;
-    inset: -2px;
-    background: linear-gradient(
-      45deg,
-      hsl(var(--primary)),
-      hsl(var(--accent)),
-      hsl(var(--secondary)),
-      hsl(var(--primary))
+  @media (width >= 51.3125rem) {
+    font-size: min(
+      calc(var(--sign-size) * 1px),
+      calc(var(--sign-size) * 100cqi / 1132)
     );
-    background-size: 300% 300%;
-    animation: gradient-shift 6s ease infinite;
-    z-index: -1;
   }
+}
 
-  @keyframes gradient-shift {
-    0%,
-    100% {
-      background-position: 0% 50%;
-    }
-    50% {
-      background-position: 100% 50%;
-    }
+/* 창유리 */
+@utility glass {
+  background: linear-gradient(
+    118deg,
+    var(--glass) 0 44%,
+    var(--glass-shine) 44% 58%,
+    var(--glass) 58%
+  );
+  color: #fff;
+}
+
+/* 밤에 불이 켜지는 창 */
+@utility glass-lit {
+  @variant dark {
+    background: linear-gradient(
+      118deg,
+      #ffdf8e 0 44%,
+      #ffeab4 44% 58%,
+      #ffdf8e 58%
+    );
+    color: #7a2b12;
   }
+}
 
-  /* Glitch Effect */
-  .glitch {
-    position: relative;
+@utility glass-glare {
+  background: linear-gradient(
+    118deg,
+    transparent 0 58%,
+    #ffffff2b 58% 72%,
+    transparent 72%
+  );
+}
+
+/* 줄무늬 차양 */
+@utility awning {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--sign-bg) 0 28px,
+    #fff 28px 56px
+  );
+  mask:
+    linear-gradient(#000 0 0) 0 0 / 100% 62% no-repeat,
+    conic-gradient(from -54.5deg at 50% 100%, #000 109deg, #0000 0) 0 100% /
+      28px 40% repeat-x;
+}
+
+@utility asphalt {
+  --focus: #ffe14a;
+  background: var(--road);
+  color: #fff;
+}
+
+@utility kerb {
+  background: repeating-linear-gradient(
+    90deg,
+    #d9d5cb 0 90px,
+    #c3beb2 90px 93px
+  );
+  box-shadow: 0 5px 0 #0004;
+}
+
+@utility lane {
+  background: repeating-linear-gradient(
+    90deg,
+    #f5c518 0 70px,
+    transparent 70px 120px
+  );
+}
+
+/* 밤에도 흰 안내문 */
+@utility leaflet {
+  --focus: #0a3a8c;
+  background: #fff;
+  color: #15191c;
+  box-shadow: 0 6px 0 var(--shade);
+}
+
+@utility animate-drop {
+  animation: drop 0.35s cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+
+@keyframes drop {
+  from {
+    clip-path: inset(0 0 100% 0);
   }
-
-  .glitch::before,
-  .glitch::after {
-    content: attr(data-text);
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-  }
-
-  .glitch::before {
-    animation: glitch-1 2.5s infinite;
-    color: hsl(var(--primary));
-    z-index: -1;
-  }
-
-  .glitch::after {
-    animation: glitch-2 2.5s infinite;
-    color: hsl(var(--accent));
-    z-index: -2;
-  }
-
-  @keyframes glitch-1 {
-    0%,
-    100% {
-      transform: translate(0);
-    }
-    20% {
-      transform: translate(-2px, 2px);
-    }
-    40% {
-      transform: translate(-2px, -2px);
-    }
-    60% {
-      transform: translate(2px, 2px);
-    }
-    80% {
-      transform: translate(2px, -2px);
-    }
-  }
-
-  @keyframes glitch-2 {
-    0%,
-    100% {
-      transform: translate(0);
-    }
-    20% {
-      transform: translate(2px, -2px);
-    }
-    40% {
-      transform: translate(2px, 2px);
-    }
-    60% {
-      transform: translate(-2px, -2px);
-    }
-    80% {
-      transform: translate(-2px, 2px);
-    }
-  }
-
-  /* Marquee Animation */
-  .marquee {
-    animation: marquee 20s linear infinite;
-  }
-
-  @keyframes marquee {
-    0% {
-      transform: translateX(0);
-    }
-    100% {
-      transform: translateX(-50%);
-    }
-  }
-
-  /* Stagger Fade In */
-  .stagger-fade-in {
-    animation: stagger-fade 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-  }
-
-  @keyframes stagger-fade {
-    from {
-      opacity: 0;
-      transform: translateY(20px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  /* Hover Effects */
-  .hover-lift {
-    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  .hover-lift:hover {
-    transform: translateY(-4px);
-  }
-
-  .hover-brutal {
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  .hover-brutal:hover {
-    transform: translate(-4px, -4px);
-    box-shadow: 12px 12px 0 0 hsl(var(--foreground));
-  }
-
-  /* Geometric Shapes */
-  .clip-diagonal {
-    clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%);
-  }
-
-  .clip-corner {
-    clip-path: polygon(0 0, calc(100% - 32px) 0, 100% 32px, 100% 100%, 0 100%);
+  to {
+    clip-path: inset(0);
   }
 }

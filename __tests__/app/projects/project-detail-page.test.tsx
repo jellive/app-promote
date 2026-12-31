@@ -1,272 +1,138 @@
-/**
- * @fileoverview Tests for Project Detail Page
- * TDD: RED phase - Write tests first
- */
+import { render, screen, within } from "@testing-library/react";
+import ProjectDetailPage, {
+  dynamicParams,
+  generateMetadata,
+  generateStaticParams,
+} from "@/app/projects/[id]/page";
+import { getProjectById, projectsData, type Project } from "@/data/projects";
+import { getShop, shopsOnFloor } from "@/data/shops";
 
-import { render, screen } from "@testing-library/react";
-import ProjectDetailPage from "@/app/projects/[id]/page";
-import { projectsData, getProjectById } from "@/data/projects";
-
-// Mock next/navigation
-jest.mock("next/navigation", () => ({
-  notFound: jest.fn(),
+jest.mock("next/navigation", () => ({ notFound: jest.fn() }));
+// 구조 그림은 브라우저가 그린다. 여기서는 원문이 건네지는지만 본다
+jest.mock("@/components/mermaid-diagram-wrapper", () => ({
+  MermaidDiagramWrapper: ({ source }: { source: string }) => (
+    <pre data-testid="diagram">{source}</pre>
+  ),
 }));
 
-describe("Project Detail Page", () => {
-  // Note: generateStaticParams and generateMetadata are Server Component functions
-  // that cannot be exported from a "use client" component.
-  // Testing the data source directly instead.
-  describe("Static Params Data", () => {
-    it("should have 30 projects available", () => {
-      expect(projectsData).toHaveLength(30);
-    });
+const paramsOf = (id: string) => ({ params: Promise.resolve({ id }) });
+const show = async (id: string) =>
+  render(await ProjectDetailPage(paramsOf(id)));
 
-    it("should have correct project IDs", () => {
-      const ids = projectsData.map((p) => p.id);
-      expect(ids).toContain("cookting");
-      expect(ids).toContain("dev-utils-hub");
-    });
+/** 화면에 나와야 하는 글. 이름표만 있고 내용이 빠지는 일을 막는다 */
+function textsOf(project: Project): string[] {
+  const { features, achievements, techStack, architecture } = project;
+  return [
+    project.name,
+    project.shortDescription,
+    project.description,
+    project.role,
+    ...features.flatMap(({ title, description }) => [title, description]),
+    ...(achievements ?? []).flatMap(({ title, description }) => [
+      title,
+      description,
+    ]),
+    ...Object.values(techStack).flat(),
+    ...(architecture
+      ? [architecture.summary, ...(architecture.decisions ?? [])]
+      : []),
+  ];
+}
 
-    it("should include cookting project", () => {
-      const cookting = getProjectById("cookting");
-      expect(cookting).toBeDefined();
-    });
-
-    it("should include dev-utils-hub project", () => {
-      const devUtilsHub = getProjectById("dev-utils-hub");
-      expect(devUtilsHub).toBeDefined();
-    });
+describe("프로젝트 상세 화면", () => {
+  it("모든 프로젝트의 주소를 만들고, 그 밖의 주소는 404 다", () => {
+    expect(generateStaticParams()).toEqual(
+      projectsData.map(({ id }) => ({ id })),
+    );
+    expect(dynamicParams).toBe(false);
   });
 
-  describe("Metadata Data", () => {
-    it("should have title for cookting", () => {
-      const project = getProjectById("cookting");
-      expect(project?.name).toContain("Cookting");
-    });
-
-    it("should have description for projects", () => {
-      const project = getProjectById("cookting");
-      expect(project?.shortDescription).toBeTruthy();
-    });
-
-    it("should have all required metadata fields", () => {
-      const project = getProjectById("cookting");
-      expect(project?.name).toBeTruthy();
-      expect(project?.shortDescription).toBeTruthy();
-      expect(project?.description).toBeTruthy();
-    });
-  });
-
-  describe("Page Rendering - Cookting", () => {
-    const params = Promise.resolve({ id: "cookting" });
-
-    it("should render project name", async () => {
-      const Page = await ProjectDetailPage({ params });
-      render(Page);
-      expect(screen.getByText("Cookting")).toBeInTheDocument();
-    });
-
-    it("should render project emoji", async () => {
-      const Page = await ProjectDetailPage({ params });
-      render(Page);
-      expect(screen.getByText("🍳")).toBeInTheDocument();
-    });
-
-    it("should render project description", async () => {
-      const Page = await ProjectDetailPage({ params });
-      render(Page);
-      const project = getProjectById("cookting")!;
-      expect(screen.getByText(project.shortDescription)).toBeInTheDocument();
-    });
-
-    it("should render project period", async () => {
-      const Page = await ProjectDetailPage({ params });
-      render(Page);
-      expect(screen.getByText(/2024\.08/)).toBeInTheDocument();
-    });
-
-    it("should render project role", async () => {
-      const Page = await ProjectDetailPage({ params });
-      render(Page);
-      expect(screen.getByText(/1인 풀스택 개발/)).toBeInTheDocument();
-    });
-  });
-
-  describe("Tech Stack Section", () => {
-    const params = Promise.resolve({ id: "cookting" });
-
-    it("should render tech stack section", async () => {
-      const Page = await ProjectDetailPage({ params });
-      render(Page);
-      expect(screen.getByTestId("tech-stack-section")).toBeInTheDocument();
-    });
-
-    it("should display frontend technologies", async () => {
-      const Page = await ProjectDetailPage({ params });
-      render(Page);
-      expect(screen.getByText("Flutter")).toBeInTheDocument();
-    });
-
-    it("should display backend technologies", async () => {
-      const Page = await ProjectDetailPage({ params });
-      render(Page);
-      expect(screen.getByText("NestJS")).toBeInTheDocument();
-    });
-  });
-
-  describe("Features Section", () => {
-    const params = Promise.resolve({ id: "cookting" });
-
-    it("should render features section", async () => {
-      const Page = await ProjectDetailPage({ params });
-      render(Page);
-      expect(screen.getByTestId("features-section")).toBeInTheDocument();
-    });
-
-    it("should display feature titles", async () => {
-      const Page = await ProjectDetailPage({ params });
-      render(Page);
-      expect(screen.getByText("AI 재료 인식")).toBeInTheDocument();
-    });
-
-    it("should display feature descriptions", async () => {
-      const Page = await ProjectDetailPage({ params });
-      render(Page);
-      expect(screen.getByText(/카메라로 냉장고를 촬영/)).toBeInTheDocument();
-    });
-  });
-
-  describe("Achievements Section", () => {
-    const params = Promise.resolve({ id: "cookting" });
-
-    it("should render achievements section when available", async () => {
-      const Page = await ProjectDetailPage({ params });
-      render(Page);
-      expect(screen.getByTestId("achievements-section")).toBeInTheDocument();
-    });
-
-    it("should display achievement titles", async () => {
-      const Page = await ProjectDetailPage({ params });
-      render(Page);
-      expect(
-        screen.getByText("App Store + Google Play 출시"),
-      ).toBeInTheDocument();
-    });
-  });
-
-  describe("Project Links Section", () => {
-    const params = Promise.resolve({ id: "cookting" });
-
-    it("should render links section", async () => {
-      const Page = await ProjectDetailPage({ params });
-      render(Page);
-      expect(screen.getByTestId("project-links-section")).toBeInTheDocument();
-    });
-
-    it("should display GitHub link for public repos", async () => {
-      const Page = await ProjectDetailPage({
-        params: Promise.resolve({ id: "dev-utils-hub" }),
-      });
-      render(Page);
-      const githubLink = screen.getByRole("link", { name: /github/i });
-      expect(githubLink).toHaveAttribute(
-        "href",
-        expect.stringContaining("github.com"),
+  it.each(projectsData.map((project) => [project.id, project] as const))(
+    "%s 의 설명, 역할, 기술, 성과, 구조가 모두 나온다",
+    async (id, project) => {
+      await show(id);
+      // JSON-LD 에도 같은 글이 있어 화면 부분만 본다
+      const shown = screen.getByRole("main");
+      expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+        getShop(id)!.name,
       );
-    });
+      for (const text of textsOf(project)) {
+        expect(shown).toHaveTextContent(text.replace(/\s+/g, " ").trim());
+      }
+      for (const { alt } of project.screenshots ?? []) {
+        expect(screen.getByAltText(alt)).toBeInTheDocument();
+      }
+      const { diagram } = project.architecture ?? {};
+      expect(screen.queryByTestId("diagram")?.textContent).toBe(
+        diagram ?? undefined,
+      );
+      for (const lines of Object.values(project.codeStats ?? {})) {
+        expect(shown).toHaveTextContent(`${lines.toLocaleString("ko-KR")}줄`);
+      }
+    },
+  );
 
-    it("should hide GitHub link and show 'Private repo' badge for private repos", async () => {
-      const Page = await ProjectDetailPage({
-        params: Promise.resolve({ id: "cookting" }),
-      });
-      render(Page);
-      expect(screen.getByTestId("private-repo-badge")).toBeInTheDocument();
-      expect(screen.getByText(/private repo/i)).toBeInTheDocument();
-      expect(
-        screen.queryByRole("link", { name: /github/i }),
-      ).not.toBeInTheDocument();
-    });
-
-    it("should not show 'Private repo' badge for public repos", async () => {
-      const Page = await ProjectDetailPage({
-        params: Promise.resolve({ id: "dev-utils-hub" }),
-      });
-      render(Page);
-      expect(
-        screen.queryByTestId("private-repo-badge"),
-      ).not.toBeInTheDocument();
-    });
+  it("비공개 저장소는 주소 대신 비공개라고 알린다", async () => {
+    await show("cookting");
+    expect(screen.getByTestId("private-repo-badge")).toBeInTheDocument();
+    const links = within(screen.getByTestId("project-links-section"));
+    expect(
+      links.getAllByRole("link").map((link) => link.getAttribute("href")),
+    ).not.toContainEqual(expect.stringContaining("github.com"));
   });
 
-  describe("Code Stats Section", () => {
-    const params = Promise.resolve({ id: "cookting" });
-
-    it("should render code stats when available", async () => {
-      const Page = await ProjectDetailPage({ params });
-      render(Page);
-      expect(screen.getByTestId("code-stats-section")).toBeInTheDocument();
-    });
-
-    it("should display total lines of code", async () => {
-      const Page = await ProjectDetailPage({ params });
-      render(Page);
-      expect(screen.getByText(/18,?000/)).toBeInTheDocument();
-    });
+  it("공개 저장소는 GitHub 링크를 새 탭으로 연다", async () => {
+    await show("dev-utils-hub");
+    const links = within(screen.getByTestId("project-links-section"));
+    const github = links.getByRole("link", { name: "GitHub" });
+    expect(github).toHaveAttribute(
+      "href",
+      "https://github.com/jellive/dev-utils-hub",
+    );
+    expect(github).toHaveAttribute("target", "_blank");
+    expect(screen.queryByTestId("private-repo-badge")).toBeNull();
   });
 
-  describe("Different Project Types", () => {
-    it("should render desktop project (dev-utils-hub)", async () => {
-      const Page = await ProjectDetailPage({
-        params: Promise.resolve({ id: "dev-utils-hub" }),
-      });
-      render(Page);
-      expect(screen.getByText("Dev Utils Hub")).toBeInTheDocument();
-      expect(screen.getByText("🛠️")).toBeInTheDocument();
-    });
-
-    it("should render iOS project (jellmodoro)", async () => {
-      const Page = await ProjectDetailPage({
-        params: Promise.resolve({ id: "jellmodoro" }),
-      });
-      render(Page);
-      expect(screen.getByText("Jellmodoro")).toBeInTheDocument();
-      expect(screen.getByText("🍅")).toBeInTheDocument();
-    });
-
-    it("should render npm package project (jell-utils)", async () => {
-      const Page = await ProjectDetailPage({
-        params: Promise.resolve({ id: "jell-utils" }),
-      });
-      render(Page);
-      expect(screen.getByText("jell-utils.js")).toBeInTheDocument();
-      expect(screen.getByText("📦")).toBeInTheDocument();
-    });
+  it("이 사이트 안의 화면은 같은 탭에서 연다", async () => {
+    await show("model-lab");
+    const links = within(screen.getByTestId("project-links-section"));
+    const lab = links
+      .getAllByRole("link")
+      .find((link) => link.getAttribute("href") === "/lab/floorplan");
+    expect(lab).toBeDefined();
+    expect(lab).not.toHaveAttribute("target");
   });
 
-  describe("Back Navigation", () => {
-    const params = Promise.resolve({ id: "cookting" });
-
-    it("should have back to projects link", async () => {
-      const Page = await ProjectDetailPage({ params });
-      render(Page);
-      const backLink = screen.getByRole("link", { name: /프로젝트 목록/i });
-      expect(backLink).toHaveAttribute("href", "/#projects");
-    });
+  // 열고 닫는 것과 초점은 브라우저의 dialog 가 한다. e2e/projects.spec.ts 가 본다
+  it("Jell Arcade 는 누르기 전에는 게임을 불러오지 않는다", async () => {
+    await show("jell-arcade");
+    expect(
+      screen.getByRole("button", { name: "여기서 해 보기" }),
+    ).toBeInTheDocument();
+    expect(document.querySelector("iframe")).toBeNull();
   });
 
-  describe("Accessibility", () => {
-    const params = Promise.resolve({ id: "cookting" });
+  it("같은 층의 다른 가게와 건물로 갈 수 있다", async () => {
+    await show("azflow");
+    const nav = within(screen.getByRole("navigation", { name: "같은 층" }));
+    expect(
+      nav.getAllByRole("link").map((link) => link.getAttribute("href")),
+    ).toEqual(
+      shopsOnFloor(3)
+        .filter(({ id }) => id !== "azflow")
+        .map(({ id }) => `/projects/${id}`),
+    );
+    expect(
+      screen.getByRole("link", { name: "건물로 돌아가기" }),
+    ).toHaveAttribute("href", "/#projects");
+  });
 
-    it("should have proper heading hierarchy", async () => {
-      const Page = await ProjectDetailPage({ params });
-      render(Page);
-      expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
-    });
-
-    it("should have main element", async () => {
-      const Page = await ProjectDetailPage({ params });
-      render(Page);
-      expect(screen.getByRole("main")).toBeInTheDocument();
-    });
+  it("제목, 설명, 정식 주소가 그 프로젝트의 것이다", async () => {
+    const metadata = await generateMetadata(paramsOf("azflow"));
+    expect(metadata.title).toBe("AZFlow");
+    expect(metadata.description).toBe(
+      getProjectById("azflow")!.shortDescription,
+    );
+    expect(metadata.alternates?.canonical).toBe("/projects/azflow");
   });
 });

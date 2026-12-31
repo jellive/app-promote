@@ -1,12 +1,32 @@
-import { Metadata } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
-import { getProjectById } from "@/data/projects";
+import type { ReactNode } from "react";
+import { BoardSign } from "@/components/building/big-sign";
+import { Inside } from "@/components/building/inside";
+import { BUTTON, TEXT_LINK } from "@/components/building/styles";
+import { getProjectById, projectsData } from "@/data/projects";
+import { formatPeriod } from "@/lib/building";
+
+const DESCRIPTION =
+  "유한군(Jell) 풀스택 개발자 이력서. 8년+ 경력, iOS/Flutter/React/Next.js 전문.";
 
 export const metadata: Metadata = {
-  title: "이력서 | Jell - 풀스택 개발자",
-  description:
-    "유한군(Jell) 풀스택 개발자 이력서. 8년+ 경력, iOS/Flutter/React/Next.js 전문.",
+  title: "이력서",
+  description: DESCRIPTION,
+  alternates: { canonical: "/resume" },
+  openGraph: {
+    type: "website",
+    locale: "ko_KR",
+    siteName: "Jell Portfolio",
+    title: "이력서 | Jell",
+    description: DESCRIPTION,
+    url: "/resume",
+    // openGraph 를 적으면 상위의 그림이 빠진다
+    images: "/opengraph-image",
+  },
 };
+
+const PDF = "/이력서_유한군.pdf";
 
 const TOP_PROJECT_IDS = [
   "azflow",
@@ -35,9 +55,8 @@ const EXPERIENCE = [
     company: "프리랜서",
     role: "Flutter 모바일 개발자",
     period: "2025.12 - 2026.02",
-    description:
-      "캠핑장 예약 플랫폼 '빈자리(Vinjari)' 하이브리드 앱 개발.",
-    highlights: [],
+    description: "캠핑장 예약 플랫폼 '빈자리(Vinjari)' 하이브리드 앱 개발.",
+    highlights: ["테스트 1,156개를 TDD로 작성", "Clean Architecture 적용"],
   },
   {
     id: "azflow",
@@ -47,6 +66,7 @@ const EXPERIENCE = [
     description:
       "스타트업 투자 관리 플랫폼 개발. React/Vite 기반 마이크로서비스 아키텍처, NestJS/FastAPI 백엔드, RAG 기반 AI 검색 구현.",
     highlights: [
+      "AZFlow SaaS 플랫폼 개발 리드",
       "마이크로서비스 3개 독립 배포 아키텍처 설계 및 구현",
       "NestJS + FastAPI 하이브리드 백엔드 개발",
       "RAG 기반 스타트업/투자 정보 지능형 검색 시스템 구축",
@@ -61,8 +81,9 @@ const EXPERIENCE = [
     description:
       "LiDAR 기반 3D 공간 스캐닝 iOS 앱(finiroom) 및 Unity WebGL 가상 쇼룸(glinda AIMI) 웹 프론트엔드 개발.",
     highlights: [
+      "finiroom, glinda AIMI 프로젝트 리드",
       "finiroom: ARKit/RealityKit 기반 iOS 앱 - App Store 정식 출시",
-      "glinda AIMI: Unity-JavaScript 양방향 통신 웹 인터페이스 구현",
+      "glinda AIMI: Unity-JavaScript 양방향 통신 웹 인터페이스 구현 (0.1초 이내)",
       "Nuxt.js/Vue 3 + TypeScript 기반 웹 프론트엔드 개발 및 API 연동",
       "Node.js/Express/MongoDB 백엔드 개발",
     ],
@@ -89,6 +110,7 @@ const EXPERIENCE = [
     description:
       "플립러닝 강의 녹화 iOS 앱(KnowRecorder), 실시간 화이트보드 교육 플랫폼(KnowLounge), WebRTC 화상 교육 웹앱(Gotalk) 개발.",
     highlights: [
+      "교육 앱을 만들며 iOS 개발 시작",
       "KnowRecorder: PDF 기반 음성·드로잉 녹화 iOS 앱 개발 및 App Store 출시",
       "KnowLounge: WebSocket 기반 실시간 화이트보드 동기화 iOS 앱 개발",
       "Gotalk: WebRTC 기반 1:1 화상 영어 교육 웹앱 개발",
@@ -96,307 +118,308 @@ const EXPERIENCE = [
   },
 ];
 
-const SKILLS = [
+interface SkillGroup {
+  category: string;
+  /** 능숙 */
+  expert?: string[];
+  /** 익숙 */
+  advanced?: string[];
+  /** 써 봄 */
+  intermediate?: string[];
+  /** 수준을 따로 적지 않은 것 */
+  others?: string[];
+}
+
+const LEVEL = {
+  expert: "능숙",
+  advanced: "익숙",
+  intermediate: "써 봄",
+  others: "그 밖에",
+} as const;
+
+const SKILLS: SkillGroup[] = [
   {
-    category: "Frontend",
-    items: [
+    category: "프론트엔드",
+    expert: [
       "React",
       "Next.js",
       "TypeScript",
-      "Vue 2",
-      "TailwindCSS",
-      "Vite",
-      "Zustand",
+      "Tailwind CSS",
+      "Vue.js (Vue 2)",
+      "HTML/CSS",
+      "JavaScript",
     ],
+    others: ["Vite", "Zustand"],
   },
   {
-    category: "Mobile",
-    items: [
-      "Flutter",
-      "Dart",
-      "React Native",
-      "Expo",
-      "Swift",
-      "SwiftUI",
-      "UIKit",
-      "ARKit",
-    ],
+    category: "모바일",
+    expert: ["Flutter", "Dart", "iOS (Swift)", "WebView Bridge"],
+    advanced: ["React Native"],
+    intermediate: ["Android (Kotlin)"],
+    others: ["Expo", "SwiftUI", "UIKit", "ARKit"],
   },
   {
-    category: "Backend",
-    items: ["NestJS", "Node.js", "Express", "FastAPI", "Spring Boot", "Kotlin"],
+    category: "백엔드",
+    expert: ["Node.js", "Express", "NestJS"],
+    advanced: ["FastAPI", "Spring Boot", "Kotlin", "GraphQL"],
   },
   {
-    category: "Database",
-    items: ["MySQL", "PostgreSQL", "MongoDB", "Supabase", "MSSQL"],
+    category: "데이터베이스",
+    expert: ["PostgreSQL"],
+    advanced: ["Redis", "Supabase"],
+    intermediate: ["MongoDB", "MSSQL"],
+    others: ["MySQL"],
   },
   {
-    category: "Infrastructure",
-    items: [
-      "AWS",
-      "GCP",
-      "Docker",
-      "Firebase",
-      "Supabase",
-      "Vercel",
-      "GitHub Actions",
-      "CI/CD",
-    ],
+    category: "인프라",
+    expert: ["GitHub Actions", "Vercel"],
+    advanced: ["Docker", "AWS", "Firebase", "CI/CD"],
+    intermediate: ["GCP"],
+  },
+  {
+    category: "데스크톱",
+    advanced: ["Tauri", "Electron", "Flutter Desktop"],
+  },
+  {
+    category: "AI",
+    expert: ["OpenAI API"],
+    advanced: ["Python", "LangChain"],
   },
 ];
 
-export default function ResumePage() {
-  const topProjects = TOP_PROJECT_IDS.map((id) => getProjectById(id)).filter(
-    Boolean,
+const PRINCIPLES = [
+  {
+    title: "문제 해결",
+    description: "복잡한 문제를 단순하고 우아한 솔루션으로 풀어냅니다.",
+  },
+  {
+    title: "사용자 중심",
+    description: "항상 사용자 경험을 최우선으로 생각합니다.",
+  },
+  {
+    title: "지속적 학습",
+    description: "새로운 기술과 트렌드를 끊임없이 학습합니다.",
+  },
+  {
+    title: "품질 우선",
+    description: "테스트와 코드 리뷰를 통해 높은 품질을 유지합니다.",
+  },
+];
+
+const NUMBERS = [
+  { value: `${projectsData.length}개`, label: "프로젝트" },
+  { value: "100,000줄+", label: "작성한 코드" },
+  { value: "4,000개+", label: "작성한 테스트" },
+  { value: "96.8%", label: "백엔드 커버리지" },
+];
+
+function Section({
+  id,
+  title,
+  testId,
+  children,
+}: {
+  id: string;
+  title: string;
+  testId: string;
+  children: ReactNode;
+}) {
+  return (
+    <section
+      id={id}
+      data-testid={testId}
+      className="mt-9 grid gap-x-8 gap-y-3 border-t-2 border-line pt-7 desk:mt-11 desk:grid-cols-[9rem_minmax(0,1fr)] desk:pt-8 print:mt-6 print:pt-4"
+    >
+      <h2 className="text-[1.625rem] desk:text-[1.75rem]">{title}</h2>
+      <div className="min-w-0">{children}</div>
+    </section>
   );
+}
+
+const CONTACT = `${TEXT_LINK} text-link print:min-h-0`;
+
+export default function ResumePage() {
+  const topProjects = TOP_PROJECT_IDS.map((id) => getProjectById(id)!);
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <style>{`
-        @media print {
-          body, html { background: white !important; color: black !important; }
-          .no-print { display: none !important; }
-          .print-break { page-break-before: always; }
-          * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-        }
-      `}</style>
-
-      {/* Navigation bar - hidden on print */}
-      <nav className="no-print sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur">
-        <div className="container mx-auto px-4 h-14 flex items-center justify-between">
-          <Link
-            href="/"
-            className="font-bold text-lg text-foreground hover:text-primary transition-colors"
-          >
-            ← 홈으로
-          </Link>
-          <a
-            href="/이력서_유한군.pdf"
-            download
-            className="inline-flex items-center gap-2 px-4 py-2 bg-foreground text-background font-bold border-2 border-foreground text-sm hover:opacity-90 transition-opacity"
-          >
-            PDF 다운로드
-          </a>
-        </div>
-      </nav>
-
-      <main className="container mx-auto px-4 py-12 max-w-4xl">
-        {/* Header */}
-        <header className="mb-10 border-4 border-foreground p-8 bg-card">
-          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-            <div>
-              <h1 className="text-4xl md:text-5xl font-extrabold mb-1">
-                유한군{" "}
-                <span className="text-2xl md:text-3xl font-bold text-muted-foreground">
-                  / Jell
-                </span>
-              </h1>
-              <p className="text-xl font-semibold text-primary mt-2">
-                풀스택 개발자 (Full-Stack Developer)
-              </p>
-            </div>
-            <div
-              data-testid="contact-section"
-              className="text-sm font-mono space-y-1"
-            >
-              <p>
-                <a
-                  href="mailto:jellive7@gmail.com"
-                  className="hover:text-primary transition-colors"
-                >
-                  jellive7@gmail.com
-                </a>
-              </p>
-              <p>
-                <a
-                  href="https://github.com/jellive"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-primary transition-colors"
-                >
-                  github.com/jellive
-                </a>
-              </p>
-              <p>
-                <a
-                  href="https://www.linkedin.com/in/han-goon-yoo-429980113/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-primary transition-colors"
-                >
-                  LinkedIn
-                </a>
-              </p>
-              <p className="no-print">
-                <a
-                  href="/이력서_유한군.pdf"
-                  download
-                  className="inline-flex items-center gap-1 px-3 py-1 bg-foreground text-background text-xs font-bold border-2 border-foreground"
-                >
-                  이력서 PDF 다운로드
-                </a>
-              </p>
-            </div>
-          </div>
-        </header>
-
-        {/* Summary */}
-        <section
-          data-testid="summary-section"
-          className="mb-8 border-4 border-foreground p-6 bg-card"
-        >
-          <h2 className="text-lg font-extrabold font-mono mb-3 uppercase tracking-wide border-b-2 border-foreground pb-2">
-            Summary
-          </h2>
-          <p className="text-base leading-relaxed">
+    <Inside
+      isQuiet
+      sign={
+        <BoardSign
+          name="유한군 Jell"
+          tagline="풀스택 개발자 (Full-Stack Developer)"
+          look={{ bg: "#0a3a8c", fg: "#ffffff", font: "roof", size: 84 }}
+        />
+      }
+    >
+      <div className="grid gap-x-12 gap-y-5 desk:grid-cols-[minmax(0,1fr)_17rem]">
+        <section id="about" data-testid="summary-section">
+          <h2 className="sr-only">소개</h2>
+          <p className="text-lg leading-relaxed desk:text-xl">
             <strong>8년+</strong> 경력의 풀스택 개발자로, iOS/Flutter 모바일부터
             React/Next.js 웹, NestJS/Spring Boot 백엔드까지 전 영역을
             커버합니다. Clean Architecture와 TDD를 적용한 고품질 코드 작성을
             지향하며, 현재 새로운 기회를 찾고 있습니다.
           </p>
-          <ul className="mt-3 flex flex-wrap gap-2 text-sm font-mono">
-            {[
-              "Flutter / iOS (Swift)",
-              "React / Next.js",
-              "NestJS / Spring Boot",
-            ].map((skill) => (
-              <li
-                key={skill}
-                className="px-3 py-1 border-2 border-foreground bg-background font-bold"
-              >
-                {skill}
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        {/* Skills */}
-        <section
-          data-testid="skills-section"
-          className="mb-8 border-4 border-foreground p-6 bg-card"
-        >
-          <h2 className="text-lg font-extrabold font-mono mb-4 uppercase tracking-wide border-b-2 border-foreground pb-2">
-            Skills
-          </h2>
-          <div className="space-y-3">
-            {SKILLS.map((group) => (
-              <div key={group.category} className="flex gap-3 items-start">
-                <span className="w-28 shrink-0 text-sm font-bold font-mono text-muted-foreground pt-0.5">
-                  {group.category}
-                </span>
-                <div className="flex flex-wrap gap-1.5">
-                  {group.items.map((item) => (
-                    <span
-                      key={item}
-                      className="px-2 py-0.5 text-sm border border-foreground bg-background"
-                    >
-                      {item}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Experience */}
-        <section
-          data-testid="experience-section"
-          className="mb-8 border-4 border-foreground p-6 bg-card"
-        >
-          <h2 className="text-lg font-extrabold font-mono mb-4 uppercase tracking-wide border-b-2 border-foreground pb-2">
-            Experience
-          </h2>
-          <div className="space-y-6">
-            {EXPERIENCE.map((exp) => (
-              <div key={exp.id} className="border-l-4 border-primary pl-4">
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-1">
-                  <h3 className="font-bold text-base">{exp.company}</h3>
-                  <span className="text-sm font-mono text-muted-foreground shrink-0">
-                    {exp.period}
-                  </span>
-                </div>
-                <p className="text-sm font-semibold text-primary mb-2">
-                  {exp.role}
-                </p>
-                <p className="text-sm text-muted-foreground mb-2">
-                  {exp.description}
-                </p>
-                <ul className="space-y-0.5">
-                  {exp.highlights.map((h, i) => (
-                    <li key={i} className="text-sm flex gap-2">
-                      <span className="text-primary shrink-0">•</span>
-                      <span>{h}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Projects */}
-        <section
-          data-testid="projects-section"
-          className="mb-8 border-4 border-foreground p-6 bg-card"
-        >
-          <h2 className="text-lg font-extrabold font-mono mb-4 uppercase tracking-wide border-b-2 border-foreground pb-2">
-            Key Projects
-          </h2>
-          <div className="space-y-5">
-            {topProjects.map((project) => {
-              if (!project) return null;
-              const allTech = [
-                ...project.techStack.frontend,
-                ...project.techStack.backend,
-                ...project.techStack.infrastructure,
-              ].slice(0, 6);
-              return (
-                <div
-                  key={project.id}
-                  className="border-l-4 border-secondary pl-4"
-                >
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-1">
-                    <h3 className="font-bold text-base">
-                      {project.emoji} {project.name}
-                    </h3>
-                    <span className="text-sm font-mono text-muted-foreground shrink-0">
-                      {project.period}
-                    </span>
-                  </div>
-                  <p className="text-sm font-semibold text-muted-foreground mb-1">
-                    {project.role}
-                  </p>
-                  <p className="text-sm mb-2">{project.shortDescription}</p>
-                  <div className="flex flex-wrap gap-1">
-                    {allTech.map((tech) => (
-                      <span
-                        key={tech}
-                        className="px-2 py-0.5 text-xs border border-foreground bg-background font-mono"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* Footer */}
-        <footer className="no-print text-center text-sm text-muted-foreground mt-12 pt-6 border-t border-foreground/20">
-          <p>
-            &copy; {new Date().getFullYear()} 유한군 (Jell). All rights
-            reserved.
+          <p className="mt-4">
+            2016년부터 iOS 앱, WebGL 3D 쇼룸, 핀테크 SaaS까지 플랫폼을 가리지
+            않고 사용자가 실제로 쓰는 서비스를 만들었습니다. LiDAR 공간
+            스캐닝(finiroom), 실시간 화이트보드(KnowLounge), 투자 관리
+            플랫폼(AZFlow)처럼 기술적 도전이 있는 일을 맡았고, 여러 앱을 앱
+            스토어에 내고 B2B 서비스를 운영했습니다.
           </p>
-          <p className="mt-2">
-            <Link href="/" className="hover:text-primary transition-colors">
-              포트폴리오로 돌아가기
-            </Link>
-          </p>
-        </footer>
-      </main>
-    </div>
+        </section>
+        <div data-testid="contact-section" className="grid content-start">
+          <a href="mailto:jellive7@gmail.com" className={CONTACT}>
+            jellive7@gmail.com
+          </a>
+          <a
+            href="https://github.com/jellive"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={CONTACT}
+          >
+            github.com/jellive
+          </a>
+          <a
+            href="https://www.linkedin.com/in/han-goon-yoo-429980113/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={CONTACT}
+          >
+            LinkedIn
+          </a>
+          <a
+            href="https://blog.jell.kr"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={CONTACT}
+          >
+            blog.jell.kr
+          </a>
+          <p>서울</p>
+          <a
+            href={PDF}
+            download
+            className={`${BUTTON} mt-3 justify-self-start bg-red text-white print:hidden`}
+          >
+            PDF 내려받기
+          </a>
+        </div>
+      </div>
+
+      <Section id="experience" title="경력" testId="experience-section">
+        <ol className="space-y-8">
+          {EXPERIENCE.map((job) => (
+            <li key={job.id} className="break-inside-avoid">
+              <div className="flex flex-wrap items-baseline gap-x-5">
+                <h3 className="text-[1.375rem]">{job.company}</h3>
+                <p>{formatPeriod(job.period)}</p>
+              </div>
+              <p className="font-bold">{job.role}</p>
+              <p className="mt-1">{job.description}</p>
+              <ul className="mt-2 list-disc space-y-0.5 pl-5">
+                {job.highlights.map((highlight) => (
+                  <li key={highlight}>{highlight}</li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ol>
+      </Section>
+
+      <Section id="projects" title="프로젝트" testId="projects-section">
+        <ul className="space-y-6">
+          {topProjects.map((project) => (
+            <li key={project.id} className="break-inside-avoid">
+              <div className="flex flex-wrap items-baseline gap-x-5">
+                <h3 className="text-[1.375rem]">
+                  <Link
+                    href={`/projects/${project.id}`}
+                    prefetch={false}
+                    className="inline-flex min-h-11 items-center underline underline-offset-4 print:min-h-0 print:no-underline"
+                  >
+                    {project.name}
+                  </Link>
+                </h3>
+                <p>{formatPeriod(project.period)}</p>
+              </div>
+              <p className="font-bold">{project.role}</p>
+              <p className="mt-1">{project.shortDescription}</p>
+              <p className="mt-1 text-soft">
+                {[
+                  ...project.techStack.frontend,
+                  ...project.techStack.backend,
+                  ...project.techStack.infrastructure,
+                ]
+                  .slice(0, 6)
+                  .join(", ")}
+              </p>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-6">
+          2026년부터는 ai-pulse, wind-down 같은 개인 프로젝트도 이어 가고
+          있습니다. 나머지는{" "}
+          <Link
+            href="/#projects"
+            className="font-bold text-link underline underline-offset-4"
+          >
+            건물의 간판
+          </Link>
+          에 모두 걸려 있습니다.
+        </p>
+      </Section>
+
+      <Section id="skills" title="기술" testId="skills-section">
+        <dl className="space-y-4">
+          {SKILLS.map(({ category, ...levels }) => (
+            <div
+              key={category}
+              className="grid gap-x-4 break-inside-avoid desk:grid-cols-[7rem_minmax(0,1fr)]"
+            >
+              <dt>{category}</dt>
+              <dd>
+                {(Object.keys(LEVEL) as (keyof typeof LEVEL)[]).map(
+                  (level) =>
+                    levels[level] && (
+                      <p key={level}>
+                        <span className="inline-block w-17 text-soft">
+                          {LEVEL[level]}
+                        </span>
+                        {levels[level].join(", ")}
+                      </p>
+                    ),
+                )}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </Section>
+
+      <Section id="principles" title="개발 철학" testId="principles-section">
+        <dl className="grid gap-x-10 gap-y-4 desk:grid-cols-2">
+          {PRINCIPLES.map(({ title, description }) => (
+            <div key={title}>
+              <dt>{title}</dt>
+              <dd>{description}</dd>
+            </div>
+          ))}
+        </dl>
+      </Section>
+
+      <Section id="numbers" title="숫자" testId="numbers-section">
+        <dl className="flex flex-wrap gap-x-12 gap-y-4">
+          {NUMBERS.map(({ value, label }) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd className="font-sign text-[1.75rem] leading-tight">
+                {value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </Section>
+    </Inside>
   );
 }

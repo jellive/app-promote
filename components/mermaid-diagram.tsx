@@ -1,113 +1,121 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useTheme } from "next-themes";
 
-interface MermaidDiagramProps {
-  source: string;
+const FONT_SIZE = 15;
+
+const DAY = {
+  box: "#eef1f2",
+  text: "#15191c",
+  line: "#4b5359",
+  paper: "#ffffff",
+};
+const NIGHT = {
+  box: "#2c343b",
+  text: "#f3efe6",
+  line: "#b9c0c5",
+  paper: "#20262c",
+};
+
+function themeVariables({ box, text, line, paper }: typeof DAY) {
+  return {
+    primaryColor: box,
+    primaryTextColor: text,
+    primaryBorderColor: line,
+    secondaryColor: box,
+    secondaryTextColor: text,
+    secondaryBorderColor: line,
+    tertiaryColor: paper,
+    tertiaryTextColor: text,
+    tertiaryBorderColor: line,
+    lineColor: line,
+    background: paper,
+    mainBkg: box,
+    nodeBorder: line,
+    clusterBkg: paper,
+    clusterBorder: line,
+    titleColor: text,
+    edgeLabelBackground: paper,
+    fontFamily: getComputedStyle(document.body).fontFamily,
+    fontSize: `${FONT_SIZE}px`,
+  };
 }
 
-export function MermaidDiagram({ source }: MermaidDiagramProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [error, setError] = useState(false);
-  const [rendered, setRendered] = useState(false);
+export function MermaidDiagram({ source }: { source: string }) {
+  const container = useRef<HTMLDivElement>(null);
+  const [status, setStatus] = useState<"drawing" | "drawn" | "failed">(
+    "drawing",
+  );
+  const isNight = useTheme().resolvedTheme === "dark";
 
   useEffect(() => {
-    if (!containerRef.current || rendered) return;
+    let isStale = false;
 
-    // Respect prefers-reduced-motion
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-
-    let cancelled = false;
-
-    async function render() {
+    async function draw() {
       try {
-        const mermaid = (await import("mermaid")).default;
-
+        const { default: mermaid } = await import("mermaid");
+        // 글자 폭을 재서 상자를 그리므로 글꼴이 온 뒤에 그린다
+        await document.fonts?.ready;
+        if (isStale) return;
         mermaid.initialize({
+          startOnLoad: false,
           theme: "base",
-          themeVariables: {
-            // Brutalist dark-mode compatible: neutral palette
-            primaryColor: "#1a1a1a",
-            primaryTextColor: "#f5f5f5",
-            primaryBorderColor: "#f5f5f5",
-            lineColor: "#f5f5f5",
-            secondaryColor: "#2a2a2a",
-            secondaryTextColor: "#f5f5f5",
-            secondaryBorderColor: "#888",
-            tertiaryColor: "#111",
-            tertiaryTextColor: "#f5f5f5",
-            tertiaryBorderColor: "#666",
-            background: "#0d0d0d",
-            mainBkg: "#1a1a1a",
-            nodeBorder: "#f5f5f5",
-            clusterBkg: "#111",
-            clusterBorder: "#888",
-            titleColor: "#f5f5f5",
-            edgeLabelBackground: "#1a1a1a",
-            fontFamily: "ui-monospace, 'Cascadia Code', Menlo, monospace",
-            fontSize: "14px",
-          },
-          flowchart: {
-            curve: "basis",
-          },
+          themeVariables: themeVariables(isNight ? NIGHT : DAY),
+          flowchart: { curve: "basis" },
         });
-
-        if (cancelled) return;
-
         const id = `mermaid-${Math.random().toString(36).slice(2)}`;
         const { svg } = await mermaid.render(id, source);
+        if (isStale || !container.current) return;
+        container.current.innerHTML = svg;
 
-        if (cancelled || !containerRef.current) return;
-
-        containerRef.current.innerHTML = svg;
-
-        // Remove any inline width/height to let CSS control sizing
-        const svgEl = containerRef.current.querySelector("svg");
-        if (svgEl) {
-          svgEl.removeAttribute("width");
-          svgEl.removeAttribute("height");
-          svgEl.style.maxWidth = "100%";
-          svgEl.style.height = "auto";
-          // Disable CSS animations when prefers-reduced-motion
-          if (prefersReducedMotion) {
-            svgEl.style.animation = "none";
-          }
+        // 글자가 14px 보다 작아지기 전까지만 줄이고, 그래도 넘치면 가운데부터 보여 주고 옆으로 민다
+        const drawing = container.current.querySelector("svg");
+        const width = drawing?.viewBox?.baseVal?.width;
+        if (drawing && width) {
+          drawing.removeAttribute("height");
+          Object.assign(drawing.style, {
+            display: "block",
+            width: "100%",
+            height: "auto",
+            maxWidth: `${Math.ceil(width)}px`,
+            minWidth: `${Math.ceil((width * 14) / FONT_SIZE)}px`,
+            marginInline: "auto",
+          });
         }
-
-        setRendered(true);
+        setStatus("drawn");
+        const frame = container.current.parentElement;
+        if (frame)
+          frame.scrollLeft = (frame.scrollWidth - frame.clientWidth) / 2;
       } catch {
-        if (!cancelled) setError(true);
+        if (!isStale) setStatus("failed");
       }
     }
 
-    render();
-
+    draw();
     return () => {
-      cancelled = true;
+      isStale = true;
     };
-  }, [source, rendered]);
+  }, [source, isNight]);
 
-  if (error) {
+  if (status === "failed") {
     return (
-      <pre className="overflow-x-auto p-4 bg-muted border-2 border-foreground font-mono text-xs text-muted-foreground leading-relaxed">
+      <pre className="overflow-x-auto bg-tint p-4 font-mono text-sm leading-relaxed">
         {source}
       </pre>
     );
   }
 
   return (
-    <div className="w-full overflow-x-auto" aria-label="Architecture diagram">
-      {/* skeleton while loading — kept outside containerRef so React's
-          reconciler never tries to removeChild a node that innerHTML already
-          replaced */}
-      {!rendered && (
-        <div className="h-48 bg-muted border-2 border-foreground animate-pulse" />
-      )}
-      {/* Mermaid writes raw SVG into this div via innerHTML; React must not
-          own any children here */}
-      <div ref={containerRef} />
+    <div
+      role="group"
+      aria-label="구조 그림"
+      tabIndex={0}
+      className="overflow-x-auto pb-2"
+    >
+      {status === "drawing" && <div className="h-48 bg-tint" />}
+      {/* Mermaid 가 innerHTML 로 채운다. React 는 이 안에 자식을 두지 않는다 */}
+      <div ref={container} />
     </div>
   );
 }

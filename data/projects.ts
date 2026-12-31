@@ -1,6 +1,6 @@
 /**
  * @fileoverview Project data structure and helper functions
- * Contains TypeScript types/interfaces and data for all 30 portfolio projects
+ * Contains TypeScript types/interfaces and data for all portfolio projects
  */
 
 // ============================================================================
@@ -21,6 +21,8 @@ export enum ProjectType {
   WEBRTC = "webrtc",
   UNITY_WEBGL = "unity-webgl",
   FULL_STACK_WEB = "full-stack-web",
+  DEV_TOOL = "dev-tool",
+  GAME = "game",
 }
 
 /**
@@ -31,6 +33,7 @@ export enum ProjectStatus {
   APP_STORE_REVIEW = "app-store-review",
   ARCHIVE = "archive",
   DEVELOPMENT = "development",
+  PAUSED = "paused", // 꺼 둠
 }
 
 /**
@@ -80,7 +83,6 @@ export interface CodeStats {
 export interface Achievement {
   title: string;
   description: string;
-  icon?: string;
   metric?: string; // e.g., "MAU 500+", "-3,341 LOC", "96.8% Coverage"
 }
 
@@ -90,7 +92,8 @@ export interface Achievement {
 export interface Screenshot {
   filename: string;
   alt: string;
-  size?: string;
+  width: number;
+  height: number;
 }
 
 /**
@@ -123,7 +126,6 @@ export interface Links {
 export interface Project {
   id: string;
   name: string;
-  emoji: string;
   type: ProjectType;
   status: ProjectStatus;
   category: ProjectCategory;
@@ -138,6 +140,8 @@ export interface Project {
   screenshots?: Screenshot[];
   architecture?: Architecture;
   links: Links;
+  /** 지금 열면 404 인 주소. 자료로만 두고 화면과 JSON-LD 에는 내보내지 않는다 */
+  deadLinks?: (keyof Links)[];
   /** Source repo is private — UI hides the github button and shows a "Private repo" badge instead. */
   private?: boolean;
 }
@@ -155,7 +159,6 @@ export const projectsData: Project[] = [
   {
     id: "azflow",
     name: "AZFlow",
-    emoji: "💼",
     type: ProjectType.FULL_STACK_WEB,
     status: ProjectStatus.ARCHIVE,
     category: ProjectCategory.PROFESSIONAL,
@@ -200,13 +203,11 @@ export const projectsData: Project[] = [
       {
         title: "마이크로서비스 아키텍처",
         description: "투자사/스타트업 분리된 독립 서비스",
-        icon: "🏗️",
         metric: "마이크로서비스 3개 독립 배포",
       },
       {
         title: "AI 통합",
         description: "RAG 기반 지능형 검색 시스템 구축",
-        icon: "🤖",
         metric: "Swagger API 문서 100% 자동화",
       },
     ],
@@ -219,7 +220,6 @@ export const projectsData: Project[] = [
   {
     id: "finiroom",
     name: "finiroom",
-    emoji: "📐",
     type: ProjectType.IOS,
     status: ProjectStatus.ARCHIVE,
     category: ProjectCategory.PROFESSIONAL,
@@ -263,13 +263,11 @@ export const projectsData: Project[] = [
       {
         title: "App Store 출시",
         description: "iOS 앱스토어 정식 출시 및 운영",
-        icon: "📱",
         metric: "App Store 정식 출시",
       },
       {
         title: "LiDAR 기술 적용",
         description: "iPhone Pro 시리즈 LiDAR 센서 활용",
-        icon: "📡",
         metric: "LiDAR 공간 정확도 95%+",
       },
     ],
@@ -283,7 +281,6 @@ export const projectsData: Project[] = [
   {
     id: "glinda-aimi",
     name: "glinda AIMI",
-    emoji: "🎮",
     type: ProjectType.UNITY_WEBGL,
     status: ProjectStatus.ARCHIVE,
     category: ProjectCategory.PROFESSIONAL,
@@ -320,7 +317,6 @@ export const projectsData: Project[] = [
       {
         title: "정식 서비스 런칭",
         description: "상용 서비스로 정식 운영",
-        icon: "🌐",
         metric: "상용 서비스 런칭 및 B2B 고객 확보",
       },
     ],
@@ -331,7 +327,6 @@ export const projectsData: Project[] = [
   {
     id: "knowrecorder",
     name: "KnowRecorder",
-    emoji: "🎬",
     type: ProjectType.IOS,
     status: ProjectStatus.ARCHIVE,
     category: ProjectCategory.PROFESSIONAL,
@@ -368,18 +363,18 @@ export const projectsData: Project[] = [
       {
         title: "App Store 출시",
         description: "교육용 앱으로 정식 출시",
-        icon: "📱",
       },
       {
         title: "플립러닝 선구자",
         description: "국내 플립러닝 앱 시장 초기 진입",
-        icon: "🎓",
       },
     ],
     screenshots: [
       {
         filename: "knowrecorder.webp",
         alt: "KnowRecorder iOS app — PDF 슬라이드에 음성·드로잉을 녹화하는 화면",
+        width: 2732,
+        height: 2048,
       },
     ],
     links: {},
@@ -389,7 +384,6 @@ export const projectsData: Project[] = [
   {
     id: "knowlounge",
     name: "KnowLounge",
-    emoji: "📚",
     type: ProjectType.IOS,
     status: ProjectStatus.ARCHIVE,
     category: ProjectCategory.PROFESSIONAL,
@@ -426,13 +420,14 @@ export const projectsData: Project[] = [
       {
         title: "실시간 동기화",
         description: "수십 명 동시 접속 화이트보드 구현",
-        icon: "🔄",
       },
     ],
     screenshots: [
       {
         filename: "knowlounge.webp",
         alt: "KnowLounge — 실시간 화상수업 + 동기화 화이트보드 플랫폼 화면",
+        width: 2732,
+        height: 2048,
       },
     ],
     links: {},
@@ -442,7 +437,6 @@ export const projectsData: Project[] = [
   {
     id: "gotalk",
     name: "Gotalk",
-    emoji: "🗣️",
     type: ProjectType.WEBRTC,
     status: ProjectStatus.ARCHIVE,
     category: ProjectCategory.PROFESSIONAL,
@@ -479,7 +473,6 @@ export const projectsData: Project[] = [
       {
         title: "WebRTC 구현",
         description: "브라우저 기반 실시간 화상통화 구현",
-        icon: "📹",
       },
     ],
     links: {},
@@ -489,7 +482,6 @@ export const projectsData: Project[] = [
   {
     id: "learning-portal",
     name: "러닝포털",
-    emoji: "🏫",
     type: ProjectType.FULL_STACK_MOBILE,
     status: ProjectStatus.ARCHIVE,
     category: ProjectCategory.PROFESSIONAL,
@@ -525,13 +517,11 @@ export const projectsData: Project[] = [
       {
         title: "멀티 플랫폼",
         description: "Web + Android + iOS 네이티브 웹앱 동시 운영",
-        icon: "📱",
         metric: "Web + Android + iOS 멀티플랫폼",
       },
       {
         title: "어학 교육 서비스",
         description: "청담어학원 학생·학부모 대상 종합 교육 플랫폼",
-        icon: "🎓",
         metric: "학생/학부모 대상 3개 서비스 동시 운영",
       },
     ],
@@ -546,7 +536,6 @@ export const projectsData: Project[] = [
   {
     id: "vinjari",
     name: "빈자리 (Vinjari)",
-    emoji: "🏕️",
     type: ProjectType.FULL_STACK_MOBILE,
     status: ProjectStatus.PRODUCTION,
     category: ProjectCategory.FREELANCE,
@@ -588,19 +577,16 @@ export const projectsData: Project[] = [
       {
         title: "WebView Bridge 아키텍처",
         description: "Native-Web 하이브리드 통신 설계 및 구현",
-        icon: "🌉",
         metric: "Bridge 코드 -3,341줄 최적화",
       },
       {
         title: "Clean Architecture A-",
         description: "TDD 기반 체계적 아키텍처 (1,156+ 테스트)",
-        icon: "🏗️",
         metric: "Clean Architecture A- 등급",
       },
       {
         title: "대규모 리팩토링",
         description: "Bridge 코드 -3,341줄 최적화",
-        icon: "♻️",
         metric: "1,156개 테스트 작성 (TDD)",
       },
     ],
@@ -616,7 +602,6 @@ export const projectsData: Project[] = [
     id: "cookting",
     private: true,
     name: "Cookting",
-    emoji: "🍳",
     type: ProjectType.FULL_STACK_MOBILE,
     status: ProjectStatus.PRODUCTION,
     category: ProjectCategory.PERSONAL,
@@ -675,26 +660,31 @@ export const projectsData: Project[] = [
       {
         title: "App Store + Google Play 출시",
         description: "iOS App Store + Android Play Store 정식 출시 및 운영 중",
-        icon: "📱",
         metric: "App Store + Google Play 출시",
       },
       {
         title: "Turborepo 모노레포",
         description: "4개 앱(Flutter, NestJS, Next.js, AI 서비스) 통합 관리",
-        icon: "📦",
         metric: "4개 앱 통합 모노레포",
       },
       {
         title: "AI 마이크로서비스",
         description: "BullMQ 기반 비동기 AI 처리 마이크로서비스 분리",
-        icon: "🤖",
         metric: "BullMQ 비동기 큐 처리",
       },
     ],
     screenshots: [
       {
+        filename: "cookting-2.webp",
+        alt: "쿡팅 첫 화면 — 질문 3개에 답하면 장볼 재료와 예상 가격, 첫 요리를 보여 준다",
+        width: 1100,
+        height: 800,
+      },
+      {
         filename: "cookting-1.webp",
         alt: "쿡팅 AI 레시피 추천 웹 랜딩",
+        width: 1280,
+        height: 800,
       },
     ],
     architecture: {
@@ -725,13 +715,13 @@ export const projectsData: Project[] = [
       playStore:
         "https://play.google.com/store/apps/details?id=kr.jell.naengbu",
     },
+    deadLinks: ["appStore"],
   },
 
   // 2. JellScan
   {
     id: "jellscan",
     name: "JellScan",
-    emoji: "🔍",
     type: ProjectType.FULL_STACK_MOBILE,
     status: ProjectStatus.DEVELOPMENT,
     category: ProjectCategory.PERSONAL,
@@ -770,17 +760,16 @@ export const projectsData: Project[] = [
         title: "iPhone LiDAR 3D 촬영",
         description:
           "아이폰 내장 LiDAR 센서로 공간과 객체를 3D로 촬영하고 스캔",
-        icon: "📱",
       },
       {
         title: "GLB 3D 뷰어",
         description: "스캔 결과물을 GLB 형식으로 저장하고 웹에서 3D로 시각화",
-        icon: "🧊",
       },
     ],
     links: {
       github: "https://github.com/jellive/jellscan",
     },
+    deadLinks: ["github"],
   },
 
   // 3. Time Letter
@@ -788,7 +777,6 @@ export const projectsData: Project[] = [
     id: "time-letter",
     private: true,
     name: "Time Letter",
-    emoji: "💌",
     type: ProjectType.FULL_STACK_MOBILE,
     status: ProjectStatus.PRODUCTION,
     category: ProjectCategory.PERSONAL,
@@ -847,29 +835,35 @@ export const projectsData: Project[] = [
       {
         title: "App Store 출시",
         description: "React Native(Expo) 기반 iOS/Android 앱 출시",
-        icon: "🚀",
       },
       {
         title: "수익화 통합",
         description: "RevenueCat 인앱 구독 + Stripe 웹 결제 + Google Ads 연동",
-        icon: "💰",
       },
       {
         title: "AI 기능 통합",
         description: "Gemini AI 감정분석 + 연말 캡슐 요약 자동 생성",
-        icon: "🤖",
       },
       {
         title: "모노레포 전환",
         description: "React Native + Next.js Turborepo 통합",
-        icon: "📦",
+      },
+    ],
+    screenshots: [
+      {
+        filename: "time-letter-1.webp",
+        alt: "시간의 편지 첫 화면 — 봉투 그림과 편지 쓰기 단추",
+        width: 1100,
+        height: 800,
       },
     ],
     links: {
+      live: "https://time-letter-web.vercel.app",
       github: "https://github.com/jellive/time-letter",
       appStore:
         "https://apps.apple.com/kr/app/%EC%8B%9C%EA%B0%84%EC%9D%98-%ED%8E%B8%EC%A7%80/id6743721091",
     },
+    deadLinks: ["appStore"],
   },
 
   // 4. 커플 플래너
@@ -877,7 +871,6 @@ export const projectsData: Project[] = [
     id: "couple-planner",
     private: true,
     name: "커플 플래너",
-    emoji: "💕",
     type: ProjectType.FULL_STACK_WEB,
     status: ProjectStatus.PRODUCTION,
     category: ProjectCategory.PERSONAL,
@@ -933,13 +926,11 @@ export const projectsData: Project[] = [
       {
         title: "7개 AI 기능",
         description: "AI SDK + Gemini 기반 추천·심판·궁합·기념일 에이전트 통합",
-        icon: "🤖",
         metric: "7가지 AI 기능 통합",
       },
       {
         title: "PWA + 실시간",
         description: "Supabase Realtime + serwist PWA 네이티브 앱 경험",
-        icon: "📱",
         metric: "Lighthouse PWA 100점 목표",
       },
     ],
@@ -947,6 +938,8 @@ export const projectsData: Project[] = [
       {
         filename: "couple-planner-1.webp",
         alt: "커플 플래너 일정 공유 랜딩",
+        width: 1280,
+        height: 800,
       },
     ],
     architecture: {
@@ -978,7 +971,6 @@ export const projectsData: Project[] = [
     id: "jellmodoro",
     private: true,
     name: "Jellmodoro",
-    emoji: "🍅",
     type: ProjectType.FULL_STACK_MOBILE,
     status: ProjectStatus.PRODUCTION,
     category: ProjectCategory.PERSONAL,
@@ -1019,18 +1011,17 @@ export const projectsData: Project[] = [
       {
         title: "Flutter 리빌드",
         description: "Swift → Flutter + NestJS 풀스택 전환",
-        icon: "🔄",
       },
       {
         title: "Clean Architecture",
         description: "TDD 기반 체계적 아키텍처 적용",
-        icon: "🏗️",
       },
     ],
     links: {
       appStore: "https://apps.apple.com/kr/app/jellmodoro/id6751464594",
       github: "https://github.com/jellive/jellmodoro",
     },
+    deadLinks: ["appStore"],
   },
 
   // 5. Wecanner
@@ -1038,7 +1029,6 @@ export const projectsData: Project[] = [
     id: "wecanner",
     private: true,
     name: "Wecanner",
-    emoji: "📅",
     type: ProjectType.FULL_STACK_MOBILE,
     status: ProjectStatus.PRODUCTION,
     category: ProjectCategory.PERSONAL,
@@ -1095,18 +1085,15 @@ export const projectsData: Project[] = [
         title: "Swift → Flutter 풀 마이그레이션",
         description:
           "iOS 네이티브 v1을 Flutter v2로 전면 재작성하여 App Store 출시",
-        icon: "🔄",
         metric: "Flutter v2.0 App Store 출시 (2026-04)",
       },
       {
         title: "iOS WidgetKit 위젯",
         description: "홈화면 + 잠금화면 네이티브 위젯 (Swift v1 유지)",
-        icon: "📱",
       },
       {
         title: "골든 스크린샷 자동화",
         description: "golden_screenshot 패키지로 42장 스크린샷 4초 생성",
-        icon: "📸",
         metric: "iOS 4 + Android 3 사이즈 = 42장",
       },
     ],
@@ -1131,13 +1118,13 @@ export const projectsData: Project[] = [
       appStore: "https://apps.apple.com/kr/app/wecanner/id6711342598",
       github: "https://github.com/jellive/weekly_widget",
     },
+    deadLinks: ["appStore"],
   },
 
   // 6. Dev Utils Hub
   {
     id: "dev-utils-hub",
     name: "Dev Utils Hub",
-    emoji: "🛠️",
     type: ProjectType.DESKTOP,
     status: ProjectStatus.PRODUCTION,
     category: ProjectCategory.PERSONAL,
@@ -1191,17 +1178,14 @@ export const projectsData: Project[] = [
       {
         title: "16+ 유틸리티",
         description: "JSON/Base64/JWT/Regex/Hash/AI 도구 등 통합",
-        icon: "🧰",
       },
       {
         title: "Tauri 2 마이그레이션",
         description: "Electron → Tauri 2로 전환 (메모리/번들 크기 대폭 감소)",
-        icon: "🦀",
       },
       {
         title: "641 테스트 + 오프라인 PWA",
         description: "Vitest 641개 테스트, 인터넷 없이도 모든 기능 사용 가능",
-        icon: "✅",
         metric: "Vitest 641 tests + Offline PWA",
       },
     ],
@@ -1209,6 +1193,8 @@ export const projectsData: Project[] = [
       {
         filename: "dev-utils-hub-1.webp",
         alt: "Developer Utils 22개 도구 그리드",
+        width: 1280,
+        height: 800,
       },
     ],
     architecture: {
@@ -1239,7 +1225,6 @@ export const projectsData: Project[] = [
   {
     id: "chzzk-obs",
     name: "Chzzk OBS Connector",
-    emoji: "📺",
     type: ProjectType.DESKTOP,
     status: ProjectStatus.DEVELOPMENT,
     category: ProjectCategory.PERSONAL,
@@ -1281,19 +1266,18 @@ export const projectsData: Project[] = [
       {
         title: "개발 진행률 95%",
         description: "핵심 기능 구현 완료, 최종 테스트 중",
-        icon: "🚧",
       },
     ],
     links: {
       github: "https://github.com/jellive/chzzk-obs",
     },
+    deadLinks: ["github"],
   },
 
   // 8. Certificate Sync Manager
   {
     id: "cert-sync-manager",
     name: "Certificate Sync Manager",
-    emoji: "🔐",
     type: ProjectType.INFRASTRUCTURE,
     status: ProjectStatus.PRODUCTION,
     category: ProjectCategory.PERSONAL,
@@ -1334,24 +1318,22 @@ export const projectsData: Project[] = [
       {
         title: "인프라 자동화",
         description: "인증서 관리 완전 자동화로 운영 부담 감소",
-        icon: "🔄",
       },
       {
         title: "Zero-downtime",
         description: "서비스 중단 없이 인증서 교체",
-        icon: "✅",
       },
     ],
     links: {
       github: "https://github.com/jellive/cert-sync-manager",
     },
+    deadLinks: ["github"],
   },
 
   // 9. 나무위키 실검 아카라이브 링커
   {
     id: "namu-arca-linker",
     name: "나무위키 실검 아카라이브 링커",
-    emoji: "🌳",
     type: ProjectType.CHROME_EXTENSION,
     status: ProjectStatus.PRODUCTION,
     category: ProjectCategory.PERSONAL,
@@ -1396,20 +1378,17 @@ export const projectsData: Project[] = [
         title: "Chrome Web Store 출시",
         description:
           "정식 심사를 통과해 스토어에 게시했고 1.5.0까지 업데이트를 이어감",
-        icon: "🧩",
         metric: "CWS 1.5.0",
       },
       {
         title: "실검 토론글 직링크",
         description:
           "실시간 검색어를 아카라이브 실검챈 토론글로 바로 연결하고 댓글수·검색 폴백을 제공",
-        icon: "🔗",
       },
       {
         title: "UA 위장 백그라운드 fetch",
         description:
           "서비스워커가 declarativeNetRequest로 User-Agent를 위장해 앱 API를 직접 호출",
-        icon: "🛡️",
       },
     ],
     links: {
@@ -1423,7 +1402,6 @@ export const projectsData: Project[] = [
   {
     id: "jell-utils",
     name: "jell-utils.js",
-    emoji: "📦",
     type: ProjectType.NPM_PACKAGE,
     status: ProjectStatus.ARCHIVE,
     category: ProjectCategory.PERSONAL,
@@ -1473,13 +1451,11 @@ export const projectsData: Project[] = [
         title: "npm 배포",
         description:
           "npm 레지스트리에 v1.0.0 공개 배포 (2021-04 첫 publish → 2025-12 v1.0.0)",
-        icon: "📤",
         metric: "npm v1.0.0 published",
       },
       {
         title: "83.16% 테스트 커버리지",
         description: "114 test cases across 8 test files (Jest)",
-        icon: "✅",
         metric: "83.16% overall coverage",
       },
     ],
@@ -1494,16 +1470,15 @@ export const projectsData: Project[] = [
     id: "abroad-crawler",
     private: true,
     name: "abroad-crawler",
-    emoji: "🌏",
     type: ProjectType.INFRASTRUCTURE,
-    status: ProjectStatus.PRODUCTION,
+    status: ProjectStatus.PAUSED,
     category: ProjectCategory.PERSONAL,
-    period: "2026.04 - 현재",
+    period: "2026.04 시작",
     role: "1인 개발",
     shortDescription:
       "유학 정보 자동 크롤링 + AI 요약 + 매일 08:00 KST Telegram 브리핑 봇 + 웹 뷰어",
     description:
-      "유학 에이전시를 위한 일일 브리핑 봇입니다. 12개 소스(비자/이민 정책, 입학, 환율 등)를 매일 자동 크롤링하고, Gemini로 한국어 요약 + 분류한 뒤 매일 아침 08:00 KST에 Telegram 채널로 자동 발송합니다. FastAPI + Jinja2 + HTMX 기반 공개 웹 뷰어(abroad.jell.kr)도 운영 중입니다. PRD 5편 작성 후 단일 세션에서 MVP를 완성한 케이스입니다.",
+      "유학 에이전시를 위한 일일 브리핑 봇입니다. 12개 소스(비자/이민 정책, 입학, 환율 등)를 매일 자동 크롤링하고, Gemini로 한국어 요약 + 분류한 뒤 매일 아침 08:00 KST에 Telegram 채널로 자동 발송합니다. FastAPI + Jinja2 + HTMX 기반 공개 웹 뷰어(abroad.jell.kr)도 함께 두었습니다. PRD 5편 작성 후 단일 세션에서 MVP를 완성한 케이스입니다. 지금은 꺼 두었습니다.",
     features: [
       {
         title: "12개 소스 자동 크롤링",
@@ -1555,20 +1530,17 @@ export const projectsData: Project[] = [
         title: "MVP 하루 완성",
         description:
           "PRD 5편 작성 후 단일 세션에서 크롤링 + AI 요약 + Telegram 발송 + 스케줄러 완성",
-        icon: "⚡",
         metric: "PRD → MVP 1일",
       },
       {
         title: "260+ 테스트 + ruff lint clean",
         description:
           "pipeline + crawler + formatter + web 단위 테스트, ruff 정적 분석",
-        icon: "✅",
       },
       {
         title: "프로덕션 자동화 + 웹 뷰어",
         description:
           "jell-server에 Docker 배포, 매일 자동 브리핑 운영 + abroad.jell.kr 웹 뷰어",
-        icon: "🤖",
       },
     ],
     architecture: {
@@ -1599,7 +1571,6 @@ export const projectsData: Project[] = [
     id: "jellhub",
     private: true,
     name: "JellHub v2",
-    emoji: "🏠",
     type: ProjectType.FULL_STACK_WEB,
     status: ProjectStatus.PRODUCTION,
     category: ProjectCategory.PERSONAL,
@@ -1679,28 +1650,24 @@ export const projectsData: Project[] = [
         title: "v2 6개 기능 하루 구현",
         description:
           "Uptime/SSL/System/Nginx/Umami/StatusPage 6개 모듈을 25커밋 + 10,000줄로 1일 완성",
-        icon: "⚡",
         metric: "PRD → 프로덕션 1일 (25커밋)",
       },
       {
         title: "2,007 테스트 통과",
         description:
           "Vitest 기반 136파일 2,007개 테스트 — API, 훅, 컴포넌트, 유틸 전수 검증",
-        icon: "✅",
         metric: "2,007 tests (136 files)",
       },
       {
         title: "Cron 자동 수집 파이프라인",
         description:
           "5분 Uptime + 1시간 SSL/System + 6시간 Nginx — node-cron 기반 무중단 수집",
-        icon: "🔄",
         metric: "4단계 Cron 파이프라인",
       },
       {
         title: "Korean DPI 차단 우회",
         description:
           "Node fetch → wget shim + webhook 마이그레이션으로 Telegram 정상화",
-        icon: "🔓",
       },
     ],
     architecture: {
@@ -1739,7 +1706,6 @@ export const projectsData: Project[] = [
     id: "jell-short",
     private: true,
     name: "jell-short",
-    emoji: "🔗",
     type: ProjectType.FULL_STACK_WEB,
     status: ProjectStatus.PRODUCTION,
     category: ProjectCategory.PERSONAL,
@@ -1791,21 +1757,18 @@ export const projectsData: Project[] = [
       {
         title: "Rust + Axum 프로덕션 배포",
         description: "PRD 작성 → TDD 개발 → Docker 배포까지 단일 세션 완주",
-        icon: "🦀",
         metric: "Rust 첫 프로덕션 서비스",
       },
       {
         title: "TDD 21 테스트",
         description:
           "URL 검증, 예약어 차단, 리다이렉션, 만료, QR 등 핵심 로직 전수 테스트",
-        icon: "✅",
         metric: "21 tests (TDD)",
       },
       {
         title: "Docker 멀티스테이지 빌드",
         description:
           "빌더 이미지(rust:slim) → 실행 이미지(debian:bookworm-slim) 분리로 경량 컨테이너",
-        icon: "🐳",
         metric: "~50MB 최종 이미지",
       },
     ],
@@ -1813,6 +1776,8 @@ export const projectsData: Project[] = [
       {
         filename: "jell-short-1.webp",
         alt: "jell-short URL 단축 대시보드",
+        width: 1280,
+        height: 800,
       },
     ],
     architecture: {
@@ -1848,16 +1813,15 @@ export const projectsData: Project[] = [
     id: "threat-crawler",
     private: true,
     name: "threat-crawler",
-    emoji: "🛡️",
     type: ProjectType.FULL_STACK_WEB,
-    status: ProjectStatus.PRODUCTION,
+    status: ProjectStatus.PAUSED,
     category: ProjectCategory.PERSONAL,
-    period: "2026.04 - 현재",
+    period: "2026.04 시작",
     role: "1인 개발",
     shortDescription:
       "보안 위협 인텔리전스 플랫폼 — 비동기 크롤러 + YARA/Sigma/DGA 탐지 + Next.js 대시보드",
     description:
-      "다크웹/뉴스/커뮤니티 등 보안 위협 정보를 자동 수집하고, YARA + Sigma + DGA 룰 기반 탐지 엔진으로 분류한 뒤 대시보드에서 가시화하는 셀프 호스팅 보안 플랫폼입니다. Python 비동기 크롤러 + Next.js 대시보드 + 통합 PostgreSQL의 풀스택 구성입니다.",
+      "다크웹/뉴스/커뮤니티 등 보안 위협 정보를 자동 수집하고, YARA + Sigma + DGA 룰 기반 탐지 엔진으로 분류한 뒤 대시보드에서 가시화하는 셀프 호스팅 보안 플랫폼입니다. Python 비동기 크롤러 + Next.js 대시보드 + 통합 PostgreSQL의 풀스택 구성입니다. 지금은 꺼 두었습니다.",
     features: [
       {
         title: "비동기 크롤러",
@@ -1889,23 +1853,19 @@ export const projectsData: Project[] = [
       {
         title: "다크웹 크롤링 운영",
         description: "Tor 프록시로 .onion 다크웹 포럼/마켓 데이터 자동 수집",
-        icon: "🕸️",
       },
       {
         title: "탐지 엔진 통합",
         description: "YARA + Sigma + DGA 3개 엔진을 단일 파이프라인으로 통합",
-        icon: "🔍",
       },
       {
         title: "통합 PostgreSQL",
         description:
           "전용 DB 컨테이너 → 공용 postgres로 마이그레이션, URL unique 인덱스 + 중복 정리",
-        icon: "🗄️",
       },
     ],
     links: {
       github: "https://github.com/jellive/threat-crawler",
-      live: "https://threat.jell.kr",
     },
   },
 
@@ -1913,7 +1873,6 @@ export const projectsData: Project[] = [
   {
     id: "hanwha-score",
     name: "한화 스코어 알림",
-    emoji: "🦅",
     type: ProjectType.CHROME_EXTENSION,
     status: ProjectStatus.PRODUCTION,
     category: ProjectCategory.PERSONAL,
@@ -1959,13 +1918,11 @@ export const projectsData: Project[] = [
         title: "실시간 경기 중계",
         description:
           "한화 이글스 경기를 브라우저에서 실시간으로 중계하는 크롬 확장",
-        icon: "⚾",
       },
       {
         title: "득점 푸시 알림",
         description:
           "득점·경기 시작·종료 시 시스템 알림으로 즉시 안내 (notifications API)",
-        icon: "🔔",
       },
     ],
     links: {
@@ -1977,7 +1934,6 @@ export const projectsData: Project[] = [
   {
     id: "sober-streak",
     name: "Sober Streak (금주 스트릭)",
-    emoji: "🌱",
     type: ProjectType.WEB,
     status: ProjectStatus.PRODUCTION,
     category: ProjectCategory.PERSONAL,
@@ -2022,13 +1978,19 @@ export const projectsData: Project[] = [
         title: "무서버 아키텍처",
         description:
           "백엔드·계정·DB 없이 브라우저 저장소만으로 완결되는 구조 — 운영 비용 0",
-        icon: "🪶",
       },
       {
         title: "무판단 UX 원칙",
         description:
           "실패를 경고하지 않는 톤을 제품 원칙으로 정의하고 화면 전반에 적용",
-        icon: "🌿",
+      },
+    ],
+    screenshots: [
+      {
+        filename: "sober-streak-1.webp",
+        alt: "금주 스트릭 첫 화면 — 마지막으로 마신 날을 고르는 칸",
+        width: 1100,
+        height: 800,
       },
     ],
     links: {
@@ -2041,7 +2003,6 @@ export const projectsData: Project[] = [
   {
     id: "jell-portfolio-3d",
     name: "Jell World (3D 포트폴리오)",
-    emoji: "🌐",
     type: ProjectType.WEB,
     status: ProjectStatus.PRODUCTION,
     category: ProjectCategory.PERSONAL,
@@ -2098,18 +2059,18 @@ export const projectsData: Project[] = [
       {
         title: "단일 세션 0→배포",
         description: "PRD 파싱부터 라이브까지 한 세션 완주",
-        icon: "🚀",
       },
       {
         title: "데스크톱 + 모바일 양면 지원",
         description: "matchMedia 기반 자동 가상 조이스틱 + DPR/그림자 절감",
-        icon: "📱",
       },
     ],
     screenshots: [
       {
         filename: "jell-portfolio-3d-1.webp",
         alt: "Jell World 3D 복셀 포트폴리오",
+        width: 1280,
+        height: 800,
       },
     ],
     links: {
@@ -2123,7 +2084,6 @@ export const projectsData: Project[] = [
     id: "jell-arcade",
     private: true,
     name: "Jell Arcade",
-    emoji: "🕹️",
     type: ProjectType.UNITY_WEBGL,
     status: ProjectStatus.PRODUCTION,
     category: ProjectCategory.PERSONAL,
@@ -2190,21 +2150,18 @@ export const projectsData: Project[] = [
         title: "Unity batchmode-only 빌드 파이프라인",
         description:
           "setup.sh → build.sh → docker/deploy.sh 3-step. Editor GUI 0회 — 모든 자산(Scene/Prefab/Sprite/Texture/Tag) 코드 생성",
-        icon: "🛠️",
         metric: "setup.sh 1회로 27 prefab + 5 scene 자동 생성",
       },
       {
         title: "4 game in 7.1MB Brotli",
         description:
           "전체 빌드 7.1MB Brotli (data.br 1.58MB) — Tetris 포함 4개 게임 풀 컨텐츠를 모바일에서도 즉시 플레이",
-        icon: "🎮",
         metric: "Brotli 7.1MB / WebGL.data.br 1.58MB",
       },
       {
         title: "Playwright e2e로 발견·수정한 inactive-clone 버그",
         description:
           "Object.Instantiate가 source의 activeSelf 상속 → obstacle template이 inactive면 클론도 inactive로 spawn → 충돌 없이 score만 증가. 71초 무손상 플레이로 발견",
-        icon: "🐛",
         metric: "single SetActive(true) line fix",
       },
     ],
@@ -2232,6 +2189,8 @@ export const projectsData: Project[] = [
       {
         filename: "jell-arcade-1.webp",
         alt: "Jell Arcade 레트로 WebGL 게임 선택",
+        width: 1280,
+        height: 800,
       },
     ],
     links: {
@@ -2245,7 +2204,6 @@ export const projectsData: Project[] = [
     id: "ai-pulse",
     private: true,
     name: "ai-pulse",
-    emoji: "📡",
     type: ProjectType.INFRASTRUCTURE,
     status: ProjectStatus.PRODUCTION,
     category: ProjectCategory.PERSONAL,
@@ -2299,20 +2257,17 @@ export const projectsData: Project[] = [
       {
         title: "테스트 커버리지",
         description: "핵심 로직 전부 테스트로 검증",
-        icon: "✅",
         metric: "77 tests",
       },
       {
         title: "무중단 운영",
         description: "매일 08:00 KST 자동 발송 라이브",
-        icon: "🔁",
         metric: "08:00 KST daily",
       },
       {
         title: "Rate-limit 관리",
         description:
           "gemini-proxy 가 429 를 주면 배치를 중단하고 다음 cron 을 기다린다 — 부분 결과를 남기지 않는다",
-        icon: "🛡️",
         metric: "429 → 배치 중단",
       },
     ],
@@ -2320,6 +2275,8 @@ export const projectsData: Project[] = [
       {
         filename: "ai-pulse-1.webp",
         alt: "ai-pulse 토픽 브리핑 웹 화면",
+        width: 1280,
+        height: 800,
       },
     ],
     links: {
@@ -2332,7 +2289,6 @@ export const projectsData: Project[] = [
   {
     id: "wind-down",
     name: "wind-down",
-    emoji: "🌬️",
     type: ProjectType.WEB,
     status: ProjectStatus.PRODUCTION,
     category: ProjectCategory.PERSONAL,
@@ -2396,19 +2352,16 @@ export const projectsData: Project[] = [
       {
         title: "무의존 단일 파일",
         description: "외부 라이브러리 0, 단일 HTML로 구현",
-        icon: "🪶",
         metric: "0 deps",
       },
       {
         title: "설치형 PWA",
         description: "iOS·Android 홈 화면 설치와 오프라인 동작",
-        icon: "📲",
         metric: "PWA installable",
       },
       {
         title: "모바일 검증",
         description: "iOS 시뮬레이터로 탭토글·레이아웃 실측",
-        icon: "✅",
         metric: "iOS verified",
       },
     ],
@@ -2416,6 +2369,8 @@ export const projectsData: Project[] = [
       {
         filename: "wind-down-1.webp",
         alt: "wind-down 멍때림 비주얼라이저 화면",
+        width: 1280,
+        height: 800,
       },
     ],
     links: {
@@ -2428,7 +2383,6 @@ export const projectsData: Project[] = [
     id: "noir-witness",
     private: true,
     name: "noir-witness",
-    emoji: "🕵️",
     type: ProjectType.FULL_STACK_WEB,
     status: ProjectStatus.PRODUCTION,
     category: ProjectCategory.PERSONAL,
@@ -2488,21 +2442,18 @@ export const projectsData: Project[] = [
       {
         title: "테스트가 소스보다 많다",
         description: "엔진·파서·라우트·저장소 전 층을 vitest 로 검증",
-        icon: "✅",
         metric: "197 tests / 16 files",
       },
       {
         title: "LLM 을 신뢰하지 않는 설계",
         description:
           "진실은 순수 함수 엔진이 쥐고, 모델 출력은 구조 검증을 통과해야만 화면에 오른다",
-        icon: "🔒",
         metric: "구조 위반 시 라운드 통째 폴백",
       },
       {
         title: "의미론은 테스트로 못 잡는다",
         description:
           "증거가 그 거짓말을 실제로 반박하는지는 블라인드 솔버로 확인한다",
-        icon: "🧪",
         metric: "복수 정답 1건 사전 발견",
       },
     ],
@@ -2521,6 +2472,164 @@ export const projectsData: Project[] = [
       live: "https://noir-witness.vercel.app",
     },
   },
+
+  // ============================================================================
+  // 2026 하반기에 만든 것
+  // ============================================================================
+  {
+    id: "note-takeback",
+    name: "note-takeback",
+    type: ProjectType.DEV_TOOL,
+    status: ProjectStatus.PRODUCTION,
+    category: ProjectCategory.PERSONAL,
+    period: "2026.12",
+    role: "공개 도구",
+    shortDescription: "AI가 고친 노트에서 한 건만 무르는 도구",
+    description:
+      "AI가 통째로 다시 쓴 노트에서 바뀐 것을 한 건씩 보고, 하나만 무른다. 그 사이 내가 고친 글은 그대로 남는다.",
+    features: [
+      {
+        title: "한 건씩 보기",
+        description: "AI가 통째로 다시 쓴 노트에서 바뀐 것을 한 건씩 보여 준다.",
+      },
+      {
+        title: "하나만 무르기",
+        description:
+          "고른 것 하나만 되돌린다. 그 사이 내가 고친 글은 그대로 남는다.",
+      },
+    ],
+    techStack: {
+      frontend: ["TypeScript", "React"],
+      backend: [],
+      infrastructure: [],
+      desktop: [],
+    },
+    screenshots: [
+      {
+        filename: "note-takeback-1.webp",
+        alt: "note-takeback 화면 — 왼쪽은 내 노트, 오른쪽은 AI가 바꾼 것",
+        width: 1100,
+        height: 800,
+      },
+    ],
+    links: {
+      live: "https://jellive.github.io/note-takeback/",
+    },
+  },
+  {
+    id: "false-green",
+    name: "false-green",
+    type: ProjectType.DEV_TOOL,
+    status: ProjectStatus.PRODUCTION,
+    category: ProjectCategory.PERSONAL,
+    period: "2026.09",
+    role: "공개 도구",
+    shortDescription: "다 됐다는 거짓말을 막는 Claude Code 훅",
+    description:
+      "시험이 돌지도 않은 코드를 두고 다 됐다고 말하는 AI를 막는다. 거짓 완료가 세 번 중 세 번에서 0번이 됐다.",
+    features: [
+      {
+        title: "거짓 완료 막기",
+        description:
+          "시험이 돌지도 않은 코드를 두고 다 됐다고 말하면 막는다.",
+      },
+    ],
+    techStack: {
+      frontend: [],
+      backend: [],
+      infrastructure: ["Claude Code 훅"],
+      desktop: [],
+    },
+    achievements: [
+      {
+        title: "거짓 완료 3/3 → 0/3",
+        description: "거짓 완료가 세 번 중 세 번에서 0번이 됐다.",
+      },
+    ],
+    screenshots: [
+      {
+        filename: "false-green-1.webp",
+        alt: "false-green 의 GitHub 저장소 화면",
+        width: 1100,
+        height: 800,
+      },
+    ],
+    links: {
+      github: "https://github.com/jellive/false-green",
+    },
+  },
+  {
+    id: "model-lab",
+    name: "모델 시험실",
+    type: ProjectType.WEB,
+    status: ProjectStatus.PRODUCTION,
+    category: ProjectCategory.PERSONAL,
+    period: "2026.12",
+    role: "실험",
+    shortDescription: "평면도 한 장으로 AI가 지은 집을 걸어서 확인하는 실험",
+    description:
+      "평면도 한 장을 주고 AI에게 집을 짓게 한 뒤 걸어서 확인한다. Opus 5.6과 5.5는 비겼다.",
+    features: [
+      {
+        title: "지은 집 걸어 보기",
+        description: "AI가 평면도 한 장을 보고 지은 집을 브라우저에서 걸어 본다.",
+      },
+      {
+        title: "스크립트로 채점",
+        description: "점수는 채점 스크립트가 매긴다. Opus 5.6과 5.5는 비겼다.",
+      },
+    ],
+    techStack: {
+      frontend: ["three.js"],
+      backend: [],
+      infrastructure: ["채점 스크립트"],
+      desktop: [],
+    },
+    screenshots: [
+      {
+        filename: "model-lab-1.webp",
+        alt: "모델 시험실의 3D 화면 — AI가 평면도를 보고 지은 집의 안",
+        width: 1200,
+        height: 684,
+      },
+    ],
+    links: {
+      live: "/lab/floorplan",
+    },
+  },
+  {
+    id: "last-boss",
+    name: "LAST BOSS",
+    type: ProjectType.GAME,
+    status: ProjectStatus.DEVELOPMENT,
+    category: ProjectCategory.PERSONAL,
+    period: "2026.12 - 현재",
+    role: "혼자 만드는 게임",
+    shortDescription: "들키지 않게 져 주는 최종 보스 액션",
+    description:
+      "용사에게 들키지 않게 져 줘야 하는 최종 보스 액션. Steam용 Unity 판을 만드는 중.",
+    features: [
+      {
+        title: "들키지 않게 져 주기",
+        description: "최종 보스가 되어 용사에게 들키지 않게 져 줘야 한다.",
+      },
+    ],
+    techStack: {
+      frontend: ["Unity"],
+      backend: [],
+      infrastructure: [],
+      desktop: [],
+    },
+    screenshots: [
+      {
+        filename: "last-boss-1.webp",
+        alt: "LAST BOSS 그림 — 붉은 막이 걸린 무대에 선 최종 보스",
+        width: 1100,
+        height: 688,
+      },
+    ],
+    links: {},
+  },
 ];
 
 // ============================================================================
@@ -2534,39 +2643,4 @@ export const projectsData: Project[] = [
  */
 export function getProjectById(id: string): Project | undefined {
   return projectsData.find((project) => project.id === id);
-}
-
-/**
- * Get projects filtered by status
- * @param status - Project status to filter by
- * @returns Array of matching projects
- */
-export function getProjectsByStatus(status: ProjectStatus): Project[] {
-  return projectsData.filter((project) => project.status === status);
-}
-
-/**
- * Get projects filtered by type
- * @param type - Project type to filter by
- * @returns Array of matching projects
- */
-export function getProjectsByType(type: ProjectType): Project[] {
-  return projectsData.filter((project) => project.type === type);
-}
-
-/**
- * Get projects filtered by category
- * @param category - Project category to filter by
- * @returns Array of matching projects
- */
-export function getProjectsByCategory(category: ProjectCategory): Project[] {
-  return projectsData.filter((project) => project.category === category);
-}
-
-/**
- * Get all projects (returns a copy to ensure immutability)
- * @returns Array of all projects
- */
-export function getAllProjects(): Project[] {
-  return [...projectsData];
 }

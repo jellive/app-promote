@@ -1,8 +1,3 @@
-/**
- * @fileoverview Tests for Resume Page
- * TDD: RED phase - Write tests first
- */
-
 import { render, screen, within } from "@testing-library/react";
 import ResumePage from "@/app/resume/page";
 
@@ -86,15 +81,59 @@ describe("Resume Page", () => {
     });
   });
 
-  describe("Skills Content", () => {
-    it("should mention Frontend technologies", () => {
+  describe("첫 화면에서 옮겨 온 것", () => {
+    it.each(["about", "skills", "numbers", "experience"])(
+      "옛 주소가 닿을 #%s 자리가 있다",
+      (id) => {
+        render(<ResumePage />);
+        expect(document.getElementById(id)).toBeInTheDocument();
+      },
+    );
+
+    it.each([
+      ["React", "능숙"],
+      ["Vue.js", "능숙"],
+      ["GitHub Actions", "능숙"],
+      ["React Native", "익숙"],
+      ["LangChain", "익숙"],
+      ["Flutter Desktop", "익숙"],
+      ["Android (Kotlin)", "써 봄"],
+      ["GCP", "써 봄"],
+    ])("%s 의 숙련도는 %s", (skill, level) => {
       render(<ResumePage />);
-      expect(screen.getByText(/Frontend/i)).toBeInTheDocument();
+      const line = within(screen.getByTestId("skills-section"))
+        .getAllByText((text) =>
+          text.split(", ").some((name) => name.startsWith(skill)),
+        )
+        .map((element) => element.textContent);
+      expect(line).toContainEqual(expect.stringMatching(`^${level}`));
     });
 
-    it("should mention Mobile technologies", () => {
+    it.each(["100,000줄+", "4,000개+", "96.8%"])("숫자 %s", (value) => {
       render(<ResumePage />);
-      expect(screen.getByText(/Mobile/i)).toBeInTheDocument();
+      expect(
+        within(screen.getByTestId("numbers-section")).getByText(value),
+      ).toBeInTheDocument();
+    });
+
+    it.each(["문제 해결", "사용자 중심", "지속적 학습", "품질 우선"])(
+      "개발 철학 %s",
+      (title) => {
+        render(<ResumePage />);
+        expect(
+          within(screen.getByTestId("principles-section")).getByText(title),
+        ).toBeInTheDocument();
+      },
+    );
+
+    it.each([
+      "0.1초 이내",
+      "AZFlow SaaS 플랫폼 개발 리드",
+      "finiroom, glinda AIMI 프로젝트 리드",
+      "테스트 1,156개",
+    ])("경력의 %s", (fact) => {
+      render(<ResumePage />);
+      expect(screen.getByTestId("experience-section")).toHaveTextContent(fact);
     });
   });
 
