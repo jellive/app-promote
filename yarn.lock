@@ -2217,56 +2217,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@radix-ui/react-compose-refs@npm:1.1.7":
-  version: 1.1.7
-  resolution: "@radix-ui/react-compose-refs@npm:1.1.7"
-  peerDependencies:
-    "@types/react": "*"
-    react: ^16.8 || ^17.0 || ^18.0 || ^19.0 || ^19.0.0-rc
-  peerDependenciesMeta:
-    "@types/react":
-      optional: true
-  checksum: 10c0/310c42f6d99900a5400684d153fa36fa6f1cd6cd43ee32f5b103f7e6e5ef247f08c434649b6dec3bc5a414f9667865b33a92e71fdf1b59b1724362b5f26ae5ca
-  languageName: node
-  linkType: hard
-
-"@radix-ui/react-slot@npm:^1.5.6":
-  version: 1.5.6
-  resolution: "@radix-ui/react-slot@npm:1.5.6"
-  dependencies:
-    "@radix-ui/react-compose-refs": "npm:1.1.7"
-    "@radix-ui/utils": "npm:0.0.8"
-  peerDependencies:
-    "@types/react": "*"
-    react: ^16.8 || ^17.0 || ^18.0 || ^19.0 || ^19.0.0-rc
-  peerDependenciesMeta:
-    "@types/react":
-      optional: true
-  checksum: 10c0/89983e0a14802ec92a851a385ff677767f19c99b99dd63e4c0ac1786627396c52fd38f71ec17e57f77bb0145e144ac2ea6d1e8c755d4c2b5a2e1f3a83646044d
-  languageName: node
-  linkType: hard
-
-"@radix-ui/utils@npm:0.0.8":
-  version: 0.0.8
-  resolution: "@radix-ui/utils@npm:0.0.8"
-  peerDependencies:
-    "@types/react": "*"
-    "@types/react-dom": "*"
-    react: ^16.8 || ^17.0 || ^18.0 || ^19.0 || ^19.0.0-rc
-    react-dom: ^16.8 || ^17.0 || ^18.0 || ^19.0 || ^19.0.0-rc
-  peerDependenciesMeta:
-    "@types/react":
-      optional: true
-    "@types/react-dom":
-      optional: true
-    react:
-      optional: true
-    react-dom:
-      optional: true
-  checksum: 10c0/863ee079bb7925933d33d8ff8042e093a7a8131c4a7e644aaac046fd702f723c7426b10b3f76545ee0c0be0c04cade349672e660d367c4cdae1f76b28a47d52f
-  languageName: node
-  linkType: hard
-
 "@rtsao/scc@npm:^1.1.0":
   version: 1.1.0
   resolution: "@rtsao/scc@npm:1.1.0"
@@ -3329,7 +3279,6 @@ __metadata:
   dependencies:
     "@next/bundle-analyzer": "npm:^16.5.3"
     "@playwright/test": "npm:^1.66.1"
-    "@radix-ui/react-slot": "npm:^1.5.6"
     "@swc/core": "npm:^1.16.32"
     "@swc/jest": "npm:^0.2.39"
     "@tailwindcss/postcss": "npm:^4.3.5"
@@ -3341,13 +3290,11 @@ __metadata:
     "@types/node": "npm:^26.6.12"
     "@types/react": "npm:^19.3.4"
     "@types/react-dom": "npm:^19.3.0"
-    class-variance-authority: "npm:^0.7.1"
     clsx: "npm:^2.1.1"
     eslint: "npm:^10.17.0"
     eslint-config-next: "npm:16.5.3"
     jest: "npm:^30.5.2"
     jest-environment-jsdom: "npm:^30.5.2"
-    lucide-react: "npm:^1.96.0"
     mermaid: "npm:^13.0.0"
     next: "npm:16.5.3"
     next-themes: "npm:^0.4.6"
@@ -3355,7 +3302,7 @@ __metadata:
     react: "npm:^19.3.1"
     react-dom: "npm:^19.3.1"
     resend: "npm:^6.51.2"
-    tailwind-merge: "npm:^3.7.3"
+    subset-font: "npm:^2.10.0"
     tailwindcss: "npm:^4.3.5"
     three: "npm:0.186.1"
     typescript: "npm:^6.0.3"
@@ -3368,6 +3315,13 @@ __metadata:
   dependencies:
     sprintf-js: "npm:~1.0.2"
   checksum: 10c0/b2972c5c23c63df66bca144dbc65d180efa74f25f8fd9b7d9a0a6c88ae839db32df3d54770dcb6460cf840d232b60695d1a6b1053f599d84e73f7437087712de
+  languageName: node
+  linkType: hard
+
+"argparse@npm:^2.0.1":
+  version: 2.0.1
+  resolution: "argparse@npm:2.0.1"
+  checksum: 10c0/c5640c2d89045371c7cedd6a70212a04e360fd34d6edeae32f6952c63949e3525ea77dbec0289d8213a99bbaeab5abfa860b5c12cf88a2e6cf8106e90dd27a7e
   languageName: node
   linkType: hard
 
@@ -3877,15 +3831,6 @@ __metadata:
   version: 2.3.0
   resolution: "cjs-module-lexer@npm:2.3.0"
   checksum: 10c0/9a6b9ca6f3c4734e108afa7a9cdf9ebf180329e1f94729a8a054102b2d66f5bbd62beb6a7b25ed8b0feca561c96542f34583fe5f0a72691751ff3ab718f5690f
-  languageName: node
-  linkType: hard
-
-"class-variance-authority@npm:^0.7.1":
-  version: 0.7.1
-  resolution: "class-variance-authority@npm:0.7.1"
-  dependencies:
-    clsx: "npm:^2.1.1"
-  checksum: 10c0/0f438cea22131808b99272de0fa933c2532d5659773bfec0c583de7b3f038378996d3350683426b8e9c74a6286699382106d71fbec52f0dd5fbb191792cccb5b
   languageName: node
   linkType: hard
 
@@ -5106,6 +5051,16 @@ __metadata:
   languageName: node
   linkType: hard
 
+"fontverter@npm:^2.0.0":
+  version: 2.1.0
+  resolution: "fontverter@npm:2.1.0"
+  dependencies:
+    wawoff2: "npm:^2.0.0"
+    woff2sfnt-sfnt2woff: "npm:^1.0.0"
+  checksum: 10c0/e3fc43d9e040569a5425d386be2107d91bc51a865dee980dae57b4234e0109ddc3899588972cfb6afb1714dd43a86d2b0c3282702bbf18137ba6097541454364
+  languageName: node
+  linkType: hard
+
 "for-each@npm:^0.3.3":
   version: 0.3.3
   resolution: "for-each@npm:0.3.3"
@@ -5360,6 +5315,13 @@ __metadata:
   dependencies:
     duplexer: "npm:^0.1.2"
   checksum: 10c0/4ccb924626c82125897a997d1c84f2377846a6ef57fbee38f7c0e6b41387fba4d00422274440747b58008b5d60114bac2349c2908e9aba55188345281af40a3f
+  languageName: node
+  linkType: hard
+
+"harfbuzzjs@npm:^1.6.1":
+  version: 1.6.4
+  resolution: "harfbuzzjs@npm:1.6.4"
+  checksum: 10c0/85cd10d5083ff2fc8f9707ce188ecc6ccb6633bdb39ab9ba8a8b399edcc9ed1a14bb382350432c4fe2b15bb96f6ab1a5701ef2e2829383dbb73288053ad8b499
   languageName: node
   linkType: hard
 
@@ -6987,19 +6949,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"lucide-react@npm:^1.96.0":
-  version: 1.96.0
-  resolution: "lucide-react@npm:1.96.0"
-  peerDependencies:
-    "@types/react": "*"
-    react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
-  peerDependenciesMeta:
-    "@types/react":
-      optional: true
-  checksum: 10c0/91c6a502faab2f5c74516feab32cbc6caecb6bafb2b9a53d0366dfb0b8ed02170d9c237c8270f136eaf7ccfe56754c6354c115b7ede9a22e6b0e76d0ebb30374
-  languageName: node
-  linkType: hard
-
 "lz-string@npm:^1.5.0":
   version: 1.5.0
   resolution: "lz-string@npm:1.5.0"
@@ -7633,6 +7582,13 @@ __metadata:
   version: 2.2.0
   resolution: "p-try@npm:2.2.0"
   checksum: 10c0/c36c19907734c904b16994e6535b02c36c2224d433e01a2f1ab777237f4d86e6289fd5fd464850491e940379d4606ed850c03e0f9ab600b0ebddb511312e177f
+  languageName: node
+  linkType: hard
+
+"pako@npm:^1.0.7":
+  version: 1.0.11
+  resolution: "pako@npm:1.0.11"
+  checksum: 10c0/86dd99d8b34c3930345b8bbeb5e1cd8a05f608eeb40967b293f72fe469d0e9c88b783a8777e4cc7dc7c91ce54c5e93d88ff4b4f060e6ff18408fd21030d9ffbe
   languageName: node
   linkType: hard
 
@@ -8709,6 +8665,17 @@ __metadata:
   languageName: node
   linkType: hard
 
+"subset-font@npm:^2.10.0":
+  version: 2.10.0
+  resolution: "subset-font@npm:2.10.0"
+  dependencies:
+    fontverter: "npm:^2.0.0"
+    harfbuzzjs: "npm:^1.6.1"
+    p-limit: "npm:^3.1.0"
+  checksum: 10c0/83b92cf1ce1b253fa30e69ae08a8fee45f4d130d33b75948cd3ec42be15a5ca7471f8412770a7a2972ff082f9eb1d09751c0c3db62311fd18b2f3b758810dc82
+  languageName: node
+  linkType: hard
+
 "supports-color@npm:^7.1.0":
   version: 7.2.0
   resolution: "supports-color@npm:7.2.0"
@@ -8747,13 +8714,6 @@ __metadata:
   dependencies:
     "@pkgr/core": "npm:^0.2.9"
   checksum: 10c0/f0761495953d12d94a86edf6326b3a565496c72f9b94c02549b6961fb4d999f4ca316ce6b3eb8ed2e4bfc5056a8de65cda0bd03a233333a35221cd2fdc0e196b
-  languageName: node
-  linkType: hard
-
-"tailwind-merge@npm:^3.7.3":
-  version: 3.7.3
-  resolution: "tailwind-merge@npm:3.7.3"
-  checksum: 10c0/df4416035adf670ca344a1cdb5ec2c3fa2a87800d3bf9f441a4a19fc239640f272874cf02f215d8f79937e8edc7d3e69e09d91dce1a80dc8d40840f8fa91acc0
   languageName: node
   linkType: hard
 
@@ -9234,6 +9194,18 @@ __metadata:
   languageName: node
   linkType: hard
 
+"wawoff2@npm:^2.0.0":
+  version: 2.0.1
+  resolution: "wawoff2@npm:2.0.1"
+  dependencies:
+    argparse: "npm:^2.0.1"
+  bin:
+    woff2_compress.js: bin/woff2_compress.js
+    woff2_decompress.js: bin/woff2_decompress.js
+  checksum: 10c0/98a286b60114e15ed578bbeeef1759b4890a1e8106e1486d8d0d4106b8e6c7a99c4c1d1b64afc76a83893dae040cc19a59dd64cffd5754b5337b5c82efed3d12
+  languageName: node
+  linkType: hard
+
 "webidl-conversions@npm:^7.0.0":
   version: 7.0.0
   resolution: "webidl-conversions@npm:7.0.0"
@@ -9396,6 +9368,15 @@ __metadata:
   bin:
     node-which: bin/which.js
   checksum: 10c0/449fa5c44ed120ccecfe18c433296a4978a7583bf2391c50abce13f76878d2476defde04d0f79db8165bdf432853c1f8389d0485ca6e8ebce3bbcded513d5e6a
+  languageName: node
+  linkType: hard
+
+"woff2sfnt-sfnt2woff@npm:^1.0.0":
+  version: 1.0.0
+  resolution: "woff2sfnt-sfnt2woff@npm:1.0.0"
+  dependencies:
+    pako: "npm:^1.0.7"
+  checksum: 10c0/2af93bdb98c511e1615bd2f31df023bf96c91922197ab7c1401177a0e77ae3528b53b0aeef57ee69e79857cffc8bdb974d7557089b0d999f1765c41ebc1e7ab5
   languageName: node
   linkType: hard
 

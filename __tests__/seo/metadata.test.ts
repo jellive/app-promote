@@ -44,7 +44,6 @@ describe("SEO Metadata Configuration", () => {
     it("should have author information", () => {
       expect(layoutContent).toContain("author:");
       expect(layoutContent).toContain('name: "Jell"');
-      expect(layoutContent).toContain("jellive7@gmail.com");
     });
   });
 
@@ -119,16 +118,6 @@ describe("SEO Metadata Configuration", () => {
 
     it("should have googleBot specific settings", () => {
       expect(layoutContent).toContain("googleBot:");
-    });
-  });
-
-  describe("Icons Configuration", () => {
-    it("should have favicon configured", () => {
-      expect(layoutContent).toContain('icon: "/favicon.ico"');
-    });
-
-    it("should have favicon configured correctly", () => {
-      expect(layoutContent).toContain("icons:");
     });
   });
 

@@ -30,6 +30,12 @@ describe("Sitemap Generation", () => {
       expect(privacyPage?.priority).toBe(0.3);
     });
 
+    it("should include the resume page", () => {
+      expect(sitemapResult.map(({ url }) => url)).toContain(
+        "https://app.jell.kr/resume",
+      );
+    });
+
     it("should include the lab floorplan page", () => {
       const labPage = sitemapResult.find(
         (entry) => entry.url === "https://app.jell.kr/lab/floorplan",
@@ -46,11 +52,11 @@ describe("Sitemap Generation", () => {
   });
 
   describe("Project Pages", () => {
-    it("should include all 30 projects", () => {
+    it("should include all 34 projects", () => {
       const projectEntries = sitemapResult.filter((entry) =>
         entry.url.includes("/projects/"),
       );
-      expect(projectEntries).toHaveLength(30);
+      expect(projectEntries).toHaveLength(34);
     });
 
     it("should include cookting project", () => {
@@ -114,8 +120,8 @@ describe("Sitemap Generation", () => {
   });
 
   describe("Total Entries", () => {
-    it("should have correct total count (3 static + 30 projects)", () => {
-      expect(sitemapResult).toHaveLength(33);
+    it("should have correct total count (4 static + 34 projects)", () => {
+      expect(sitemapResult).toHaveLength(38);
     });
   });
 });

@@ -1,33 +1,38 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
-// Image metadata
-export const size = {
-  width: 32,
-  height: 32,
-};
+export const size = { width: 64, height: 64 };
 export const contentType = "image/png";
 
-// Image generation
-export default function Icon() {
+/** 옥상 간판의 첫 글자 */
+export default async function Icon() {
   return new ImageResponse(
     <div
       style={{
-        fontSize: 24,
-        background: "#3b82f6",
         width: "100%",
         height: "100%",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        color: "#0c0a09",
-        fontFamily: "monospace",
-        fontWeight: "bold",
+        background: "#e4002b",
+        color: "#ffffff",
+        fontFamily: "roof",
+        fontSize: 60,
+        lineHeight: 1,
+        paddingTop: 10,
       }}
     >
       J
     </div>,
     {
       ...size,
+      fonts: [
+        {
+          name: "roof",
+          data: await readFile(join(process.cwd(), "app/fonts/roof.woff")),
+        },
+      ],
     },
   );
 }

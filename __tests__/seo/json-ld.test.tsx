@@ -208,6 +208,28 @@ describe("ProjectJsonLd Component", () => {
     const jsonLd = getJsonLdContent(container) as Record<string, unknown>;
     expect(jsonLd?.applicationCategory).toBe("DesktopApplication");
   });
+
+  const jsonLdOf = (id: string) => {
+    const { container } = render(
+      <ProjectJsonLd project={getProjectById(id)!} />,
+    );
+    return getJsonLdContent(container) as Record<string, unknown>;
+  };
+
+  it("이 사이트 안의 주소는 온전한 주소로 적는다", () => {
+    expect(jsonLdOf("model-lab").url).toBe("https://app.jell.kr/lab/floorplan");
+  });
+
+  it("비공개 저장소의 주소는 적지 않는다", () => {
+    const { links } = getProjectById("threat-crawler")!;
+    expect(links.live).toBeUndefined();
+    expect(links.github).toBeTruthy();
+    expect(jsonLdOf("threat-crawler").url).toBeUndefined();
+  });
+
+  it("게임은 게임으로 적는다", () => {
+    expect(jsonLdOf("last-boss").applicationCategory).toBe("GameApplication");
+  });
 });
 
 describe("HomePageJsonLd Component", () => {

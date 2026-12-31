@@ -42,15 +42,6 @@ const nextConfig = {
   async headers() {
     return [
       {
-        source: "/fonts/:path*",
-        headers: [
-          {
-            key: "Cache-Control",
-            value: "public, max-age=31536000, immutable",
-          },
-        ],
-      },
-      {
         // `:path*` 는 하위 경로가 없는 주소도 잡는다. 페이지 /lab/* 이 격리되지 않게 정적 파일은 /lab-static/ 에 둔다.
         source: "/lab-static/:path*",
         headers: Object.entries(LAB_HEADERS).map(([key, value]) => ({
@@ -72,14 +63,6 @@ const nextConfig = {
   experimental: {
     // agentRules 와 따로 노는 스위치다. 켜 두면 next dev 가 AGENTS.md 를 다시 만든다
     agentUpgrade: false,
-
-    // Enable optimized package imports — tree-shake icon/component libraries
-    // so only the named exports that are actually imported get bundled.
-    optimizePackageImports: [
-      "lucide-react",
-      "@radix-ui/react-slot",
-      "next-themes",
-    ],
   },
 };
 

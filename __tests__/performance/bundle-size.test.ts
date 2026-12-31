@@ -38,16 +38,6 @@ describe("Performance Configuration", () => {
     });
   });
 
-  describe("Package Import Optimization", () => {
-    it("should have optimizePackageImports configured", () => {
-      expect(configContent).toContain("optimizePackageImports");
-    });
-
-    it("should optimize lucide-react imports", () => {
-      expect(configContent).toContain("lucide-react");
-    });
-  });
-
   describe("Image Optimization", () => {
     it("should have image formats configured", () => {
       expect(configContent).toContain("formats:");

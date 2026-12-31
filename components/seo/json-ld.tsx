@@ -151,6 +151,12 @@ export function SoftwareApplicationJsonLd({
   );
 }
 
+// 이 사이트 안의 주소는 온전한 주소로, 비공개 저장소의 주소는 빼고 낸다
+function urlOf({ links, private: isPrivate }: Project) {
+  const url = links.live ?? (isPrivate ? undefined : links.github);
+  return url && new URL(url, "https://app.jell.kr").href;
+}
+
 // Project JSON-LD generator from project data
 export function ProjectJsonLd({ project }: { project: Project }) {
   const getOperatingSystem = () => {
@@ -190,6 +196,8 @@ export function ProjectJsonLd({ project }: { project: Project }) {
       ios: "MobileApplication",
       "chrome-extension": "BrowserApplication",
       "npm-package": "DeveloperApplication",
+      "dev-tool": "DeveloperApplication",
+      game: "GameApplication",
       infrastructure: "DeveloperApplication",
     };
     return typeMap[project.type] || "Application";
@@ -202,7 +210,7 @@ export function ProjectJsonLd({ project }: { project: Project }) {
       applicationCategory={getApplicationCategory()}
       operatingSystem={getOperatingSystem()}
       author="Jell"
-      url={project.links.live || project.links.github}
+      url={urlOf(project)}
     />
   );
 }
@@ -231,7 +239,7 @@ export function HomePageJsonLd() {
       <WebsiteJsonLd
         name="Jell Portfolio"
         url="https://app.jell.kr"
-        description="8년차 풀스택 개발자 Jell의 포트폴리오. iOS, Flutter, React, Next.js 등 다양한 기술 스택으로 사용자 중심의 앱을 개발합니다."
+        description="앱, 웹, 3D, 게임을 만드는 풀스택 개발자 Jell의 포트폴리오. iOS, Flutter, React, Next.js로 만든 것을 상가 건물의 간판으로 걸어 두었습니다."
       />
       <ProfilePageJsonLd
         name="Jell - 풀스택 개발자 포트폴리오"

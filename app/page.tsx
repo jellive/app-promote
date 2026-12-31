@@ -1,39 +1,34 @@
-import { Metadata } from "next";
-import dynamic from "next/dynamic";
+import type { Metadata } from "next";
+import { Building } from "@/components/building/building";
+import { NightSwitch } from "@/components/building/night-switch";
+import { Road } from "@/components/building/road";
+import { RoofSign } from "@/components/building/roof-sign";
+import { SideSigns } from "@/components/building/side-signs";
 import { HomePageJsonLd } from "@/components/seo/json-ld";
-import { HeroSection } from "@/components/sections/hero-section";
-import { StatsSection } from "@/components/sections/stats-section";
-import { ProjectsSection } from "@/components/sections/projects-section";
-import { SkillsSection } from "@/components/sections/skills-section";
-import { BlogSection } from "@/components/sections/blog-section";
-import { AboutSection } from "@/components/sections/about-section";
-import { TimelineSection } from "@/components/sections/timeline-section";
-import { Floating3DCTA } from "@/components/floating-3d-cta";
 import { projectsData } from "@/data/projects";
-
-// 폴드 아래 무거운 Client Component는 지연 로딩 (초기 JS 번들 감소)
-const ContactSection = dynamic(() =>
-  import("@/components/sections/contact-section").then((m) => m.ContactSection),
-);
+import { floorsForHome } from "@/lib/building";
 
 export const metadata: Metadata = {
   title: "개발자 Jell - 풀스택 개발자 포트폴리오",
-  description: `8년+ 경력의 풀스택 개발자. iOS, Flutter, Web, AR/3D 등 ${projectsData.length}개 프로젝트.`,
+  description: `앱, 웹, 3D, 게임을 만드는 8년+ 경력의 풀스택 개발자. 쿡팅, 모델 시험실, LAST BOSS 등 ${projectsData.length}개 프로젝트.`,
 };
 
 export default function HomePage() {
   return (
     <>
       <HomePageJsonLd />
-      <HeroSection />
-      <StatsSection />
-      <ProjectsSection />
-      <SkillsSection />
-      <BlogSection />
-      <AboutSection />
-      <TimelineSection />
-      <ContactSection />
-      <Floating3DCTA />
+      <div className="relative mx-auto max-w-295 px-3.5 desk:px-6">
+        <RoofSign />
+        <div className="building-frame relative">
+          <SideSigns
+            isUpright
+            className="bg-(--grout) px-2.5 pt-3.5 [--focus:var(--color-yellow)] desk:px-4 wide:absolute wide:top-6.5 wide:-right-18.5 wide:z-10 wide:grid wide:gap-3 wide:bg-transparent wide:p-0 wide:[--focus:inherit]"
+          />
+          <Building floors={floorsForHome()} />
+        </div>
+      </div>
+      <Road />
+      <NightSwitch className="fixed right-4.5 bottom-4.5 z-20" />
     </>
   );
 }
