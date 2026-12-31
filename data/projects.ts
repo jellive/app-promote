@@ -140,6 +140,8 @@ export interface Project {
   screenshots?: Screenshot[];
   architecture?: Architecture;
   links: Links;
+  /** 지금 열면 404 인 주소. 자료로만 두고 화면과 JSON-LD 에는 내보내지 않는다 */
+  deadLinks?: (keyof Links)[];
   /** Source repo is private — UI hides the github button and shows a "Private repo" badge instead. */
   private?: boolean;
 }
@@ -713,6 +715,7 @@ export const projectsData: Project[] = [
       playStore:
         "https://play.google.com/store/apps/details?id=kr.jell.naengbu",
     },
+    deadLinks: ["appStore"],
   },
 
   // 2. JellScan
@@ -766,6 +769,7 @@ export const projectsData: Project[] = [
     links: {
       github: "https://github.com/jellive/jellscan",
     },
+    deadLinks: ["github"],
   },
 
   // 3. Time Letter
@@ -859,6 +863,7 @@ export const projectsData: Project[] = [
       appStore:
         "https://apps.apple.com/kr/app/%EC%8B%9C%EA%B0%84%EC%9D%98-%ED%8E%B8%EC%A7%80/id6743721091",
     },
+    deadLinks: ["appStore"],
   },
 
   // 4. 커플 플래너
@@ -1016,6 +1021,7 @@ export const projectsData: Project[] = [
       appStore: "https://apps.apple.com/kr/app/jellmodoro/id6751464594",
       github: "https://github.com/jellive/jellmodoro",
     },
+    deadLinks: ["appStore"],
   },
 
   // 5. Wecanner
@@ -1112,6 +1118,7 @@ export const projectsData: Project[] = [
       appStore: "https://apps.apple.com/kr/app/wecanner/id6711342598",
       github: "https://github.com/jellive/weekly_widget",
     },
+    deadLinks: ["appStore"],
   },
 
   // 6. Dev Utils Hub
@@ -1264,6 +1271,7 @@ export const projectsData: Project[] = [
     links: {
       github: "https://github.com/jellive/chzzk-obs",
     },
+    deadLinks: ["github"],
   },
 
   // 8. Certificate Sync Manager
@@ -1319,6 +1327,7 @@ export const projectsData: Project[] = [
     links: {
       github: "https://github.com/jellive/cert-sync-manager",
     },
+    deadLinks: ["github"],
   },
 
   // 9. 나무위키 실검 아카라이브 링커

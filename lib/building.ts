@@ -38,9 +38,16 @@ export function isInside(href: string): boolean {
   return href.startsWith("/");
 }
 
+/** 밖에 내보내는 주소. 비공개 저장소와 지금 404 인 곳은 뺀다 */
+export function linkTo(project: Project, key: keyof Links) {
+  if (key === "github" && project.private) return undefined;
+  if (project.deadLinks?.includes(key)) return undefined;
+  return project.links[key];
+}
+
 function leafletOf(shop: Shop, project: Project): Leaflet {
   const { go, note, made } = shop;
-  const href = go && project.links[go.to];
+  const href = go && linkTo(project, go.to);
   return {
     text: note ?? project.shortDescription,
     facts: `${formatPeriod(project.period)}, ${project.role}`,
@@ -71,11 +78,11 @@ const LINK_LABEL: Record<keyof Links, string> = {
   github: "GitHub",
 };
 
-/** 상세 화면의 바깥 링크. 비공개 저장소의 주소는 내보내지 않는다 */
+/** 상세 화면의 바깥 링크 */
 export function outsideLinks(project: Project, shop?: Shop) {
   return (Object.keys(LINK_LABEL) as (keyof Links)[]).flatMap((key) => {
-    const href = project.links[key];
-    if (!href || (key === "github" && project.private)) return [];
+    const href = linkTo(project, key);
+    if (!href) return [];
     const label =
       key === "live" && shop?.go?.to === "live"
         ? shop.go.label

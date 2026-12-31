@@ -18,11 +18,19 @@ describe("기간 적기", () => {
 describe("상세 화면의 바깥 링크", () => {
   it("비공개 저장소의 주소는 내보내지 않는다", () => {
     expect(getProjectById("cookting")!.links.github).toBeTruthy();
-    expect(labels("cookting")).toEqual([
-      "쿡팅 열기",
-      "App Store",
-      "Google Play",
-    ]);
+    expect(labels("cookting")).not.toContain("GitHub");
+  });
+
+  it("지금 404 인 주소는 내보내지 않는다", () => {
+    expect(getProjectById("cookting")!.links.appStore).toBeTruthy();
+    expect(labels("cookting")).toEqual(["쿡팅 열기", "Google Play"]);
+    for (const id of ["time-letter", "jellmodoro", "wecanner"]) {
+      expect(labels(id)).not.toContain("App Store");
+    }
+    for (const id of ["jellscan", "chzzk-obs", "cert-sync-manager"]) {
+      expect(getProjectById(id)!.links.github).toBeTruthy();
+      expect(labels(id)).toEqual([]);
+    }
   });
 
   it("공개 저장소는 내보낸다", () => {

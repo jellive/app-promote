@@ -4,6 +4,10 @@
  */
 
 import { Project } from "@/data/projects";
+import { linkTo } from "@/lib/building";
+
+/** 홈의 Person 과 ProfilePage 가 같은 사람을 가리키게 한다 */
+const PERSON_ID = "https://app.jell.kr/#person";
 
 interface SeeksJsonLd {
   "@type": "JobPosting";
@@ -39,6 +43,7 @@ interface SoftwareApplicationJsonLdProps {
 interface ProfilePageJsonLdProps {
   name: string;
   url: string;
+  personName: string;
 }
 
 // Person JSON-LD for portfolio owner
@@ -54,6 +59,7 @@ export function PersonJsonLd({
   const personData: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "Person",
+    "@id": PERSON_ID,
     name,
     jobTitle,
     url,
@@ -104,12 +110,17 @@ export function WebsiteJsonLd({ name, url, description }: WebsiteJsonLdProps) {
 }
 
 // ProfilePage JSON-LD for the portfolio profile page
-export function ProfilePageJsonLd({ name, url }: ProfilePageJsonLdProps) {
+export function ProfilePageJsonLd({
+  name,
+  url,
+  personName,
+}: ProfilePageJsonLdProps) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "ProfilePage",
     name,
     url,
+    mainEntity: { "@type": "Person", "@id": PERSON_ID, name: personName },
   };
 
   return (
@@ -151,9 +162,9 @@ export function SoftwareApplicationJsonLd({
   );
 }
 
-// 이 사이트 안의 주소는 온전한 주소로, 비공개 저장소의 주소는 빼고 낸다
-function urlOf({ links, private: isPrivate }: Project) {
-  const url = links.live ?? (isPrivate ? undefined : links.github);
+// 이 사이트 안의 주소는 온전한 주소로 낸다
+function urlOf(project: Project) {
+  const url = linkTo(project, "live") ?? linkTo(project, "github");
   return url && new URL(url, "https://app.jell.kr").href;
 }
 
@@ -244,6 +255,7 @@ export function HomePageJsonLd() {
       <ProfilePageJsonLd
         name="Jell - 풀스택 개발자 포트폴리오"
         url="https://app.jell.kr"
+        personName="유한군"
       />
     </>
   );
