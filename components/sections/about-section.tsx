@@ -239,7 +239,7 @@ export function AboutSection() {
                       data-testid="achievement-item"
                       className={cn(
                         "flex items-center gap-4 p-4 rounded-lg",
-                        "bg-gradient-to-r from-primary/5 to-transparent",
+                        "bg-linear-to-r from-primary/5 to-transparent",
                         "border border-primary/10",
                       )}
                     >

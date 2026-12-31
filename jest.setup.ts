@@ -40,7 +40,7 @@ jest.mock("next/image", () => ({
   default: function MockImage(props: Record<string, unknown>) {
     // Render a real <img> element — next/image-only props are stripped so they
     // don't leak onto the DOM node and trigger React unknown-prop warnings.
-    const React = require("react");
+    const React = jest.requireActual<typeof import("react")>("react");
     const imgProps = { ...props };
     delete imgProps.priority;
     delete imgProps.loading;

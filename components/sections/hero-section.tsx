@@ -6,12 +6,11 @@ import Link from "next/link";
 import {
   ArrowRight,
   Mail,
-  Github,
-  Linkedin,
   Code2,
   BookOpen,
   FileDown,
 } from "lucide-react";
+import { Github, Linkedin } from "@/components/brand-icons";
 import { Button } from "@/components/ui/button";
 import { projectsData } from "@/data/projects";
 

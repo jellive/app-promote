@@ -2,23 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 
-// Persistent off-screen sandbox — created once, never removed.
-// Mermaid v10 inserts a hidden working div into document.body during render();
-// doing so inside React's managed tree causes a removeChild reconciliation crash
-// in React 19 strict mode. Using a pre-existing node that React never touched
-// sidesteps the issue entirely.
-let _mermaidSandbox: HTMLDivElement | null = null;
-function getMermaidSandbox(): HTMLDivElement {
-  if (!_mermaidSandbox) {
-    _mermaidSandbox = document.createElement("div");
-    _mermaidSandbox.setAttribute("aria-hidden", "true");
-    _mermaidSandbox.style.cssText =
-      "position:fixed;top:-9999px;left:-9999px;width:1px;height:1px;overflow:hidden;pointer-events:none";
-    document.body.appendChild(_mermaidSandbox);
-  }
-  return _mermaidSandbox;
-}
-
 interface MermaidDiagramProps {
   source: string;
 }
@@ -43,7 +26,6 @@ export function MermaidDiagram({ source }: MermaidDiagramProps) {
         const mermaid = (await import("mermaid")).default;
 
         mermaid.initialize({
-          startOnLoad: false,
           theme: "base",
           themeVariables: {
             // Brutalist dark-mode compatible: neutral palette
@@ -69,15 +51,13 @@ export function MermaidDiagram({ source }: MermaidDiagramProps) {
           },
           flowchart: {
             curve: "basis",
-            htmlLabels: true,
           },
-          suppressErrorRendering: true,
         });
 
         if (cancelled) return;
 
         const id = `mermaid-${Math.random().toString(36).slice(2)}`;
-        const { svg } = await mermaid.render(id, source, getMermaidSandbox());
+        const { svg } = await mermaid.render(id, source);
 
         if (cancelled || !containerRef.current) return;
 

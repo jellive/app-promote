@@ -30,7 +30,7 @@ export function StatCard({
         "rounded-lg border p-6 text-center",
         "transition-all duration-300",
         hasGradient
-          ? `bg-gradient-to-br ${gradientFrom} ${gradientTo} text-white border-transparent`
+          ? `bg-linear-to-br ${gradientFrom} ${gradientTo} text-white border-transparent`
           : "bg-card",
       )}
     >

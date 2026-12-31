@@ -3,7 +3,6 @@ import Link from "next/link";
 import Image from "next/image";
 import {
   ArrowLeft,
-  Github,
   ExternalLink,
   Apple,
   Package,
@@ -16,7 +15,6 @@ import {
   Video,
   Gamepad2,
   Workflow,
-  Chrome,
   Calendar,
   User,
   Trophy,
@@ -27,6 +25,7 @@ import {
   ImageIcon,
   Network,
 } from "lucide-react";
+import { Chrome, Github } from "@/components/brand-icons";
 import {
   getProjectById,
   projectsData,
@@ -446,7 +445,7 @@ function ArchitectureSection({ project }: { project: Project }) {
                 className="flex items-start gap-3 stagger-fade-in"
                 style={{ animationDelay: `${0.95 + index * 0.05}s` }}
               >
-                <span className="mt-1 w-2 h-2 flex-shrink-0 bg-foreground border border-foreground" />
+                <span className="mt-1 w-2 h-2 shrink-0 bg-foreground border border-foreground" />
                 <span className="text-muted-foreground leading-relaxed">
                   {decision}
                 </span>

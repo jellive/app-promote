@@ -1,6 +1,7 @@
 import * as React from "react";
 import Link from "next/link";
-import { Github, Linkedin, Mail, Terminal, Heart } from "lucide-react";
+import { Mail, Terminal, Heart } from "lucide-react";
+import { Github, Linkedin } from "@/components/brand-icons";
 import { ScrollToTopButton } from "@/components/scroll-to-top-button";
 
 const navLinks = [

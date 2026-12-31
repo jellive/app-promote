@@ -1,6 +1,6 @@
 import { Shield, FileText, Mail, Calendar } from "lucide-react";
 
-const privacy = (): JSX.Element => {
+const privacy = () => {
   return (
     <main className="min-h-screen py-20 md:py-32 relative overflow-hidden">
       {/* Background Pattern */}

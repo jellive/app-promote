@@ -15,7 +15,7 @@ import "./globals.css";
 const fontHeading = localFont({
   src: "../public/fonts/manrope-variable.woff2",
   display: "swap",
-  variable: "--font-heading",
+  variable: "--font-manrope",
   weight: "400 800",
 });
 

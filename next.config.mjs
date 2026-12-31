@@ -7,6 +7,9 @@ const withBundleAnalyzer = bundleAnalyzer({
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // PnP 에는 node_modules 가 없어, next dev 가 만드는 AGENTS.md 의 안내가 맞지 않는다
+  agentRules: false,
+
   images: {
     // Enable modern image formats for better compression
     formats: ["image/webp", "image/avif"],
@@ -67,6 +70,9 @@ const nextConfig = {
 
   // Experimental features for better performance
   experimental: {
+    // agentRules 와 따로 노는 스위치다. 켜 두면 next dev 가 AGENTS.md 를 다시 만든다
+    agentUpgrade: false,
+
     // Enable optimized package imports — tree-shake icon/component libraries
     // so only the named exports that are actually imported get bundled.
     optimizePackageImports: [

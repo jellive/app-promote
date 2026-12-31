@@ -4,7 +4,7 @@
  */
 import sharp from "sharp";
 import { readdirSync, statSync } from "fs";
-import { join, basename, extname } from "path";
+import { join, basename } from "path";
 
 const srcDir = new URL("../public/app-screenshot", import.meta.url).pathname;
 

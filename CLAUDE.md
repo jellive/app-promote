@@ -2,9 +2,9 @@
 
 ## Stack
 
-- **Next.js 15** (Pages → App Router migrated)
+- **Next.js 16** (App Router). `dev`·`build` 는 `--webpack` 으로 돈다 — Turbopack 은 Yarn PnP 를 지원하지 않는다
 - **Yarn 4.19.0 with PnP** (`nodeLinker: pnp`)
-- **TypeScript 5.x**
+- **TypeScript 6** — 7 은 typescript-eslint 가 아직 받지 않는다(`<6.1.0`)
 - **Tailwind CSS + shadcn/ui** components
 - **Vercel** auto-deploy on main push (~30s TTFB after push)
 

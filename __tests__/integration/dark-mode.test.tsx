@@ -196,7 +196,7 @@ describe("Dark Mode Integration", () => {
       );
 
       const card = screen.getByTestId("stat-card");
-      expect(card).toHaveClass("bg-gradient-to-br");
+      expect(card).toHaveClass("bg-linear-to-br");
     });
 
     it("should render StatCard with icon in dark mode", () => {
