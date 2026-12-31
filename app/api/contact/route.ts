@@ -24,13 +24,15 @@ export async function POST(request: NextRequest) {
     const { Resend } = await import("resend");
     const resend = new Resend(apiKey);
 
-    await resend.emails.send({
+    const { error } = await resend.emails.send({
       from: "Portfolio Contact <onboarding@resend.dev>",
       to: "jellive7@gmail.com",
       replyTo: email,
       subject: `[포트폴리오 문의] ${name}님의 메시지`,
       text: `보낸 사람: ${name}\n이메일: ${email}\n\n${message}`,
     });
+    // SDK 는 거절당해도 던지지 않고 error 로 돌려준다
+    if (error) throw error;
 
     return NextResponse.json({ success: true });
   } catch (error) {
