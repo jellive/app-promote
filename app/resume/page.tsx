@@ -7,11 +7,23 @@ import { BUTTON, TEXT_LINK } from "@/components/building/styles";
 import { getProjectById, projectsData } from "@/data/projects";
 import { formatPeriod } from "@/lib/building";
 
+const DESCRIPTION =
+  "유한군(Jell) 풀스택 개발자 이력서. 8년+ 경력, iOS/Flutter/React/Next.js 전문.";
+
 export const metadata: Metadata = {
   title: "이력서",
-  description:
-    "유한군(Jell) 풀스택 개발자 이력서. 8년+ 경력, iOS/Flutter/React/Next.js 전문.",
+  description: DESCRIPTION,
   alternates: { canonical: "/resume" },
+  openGraph: {
+    type: "website",
+    locale: "ko_KR",
+    siteName: "Jell Portfolio",
+    title: "이력서 | Jell",
+    description: DESCRIPTION,
+    url: "/resume",
+    // openGraph 를 적으면 상위의 그림이 빠진다
+    images: "/opengraph-image",
+  },
 };
 
 const PDF = "/이력서_유한군.pdf";

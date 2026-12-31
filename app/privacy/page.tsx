@@ -4,10 +4,22 @@ import { BoardSign } from "@/components/building/big-sign";
 import { Inside } from "@/components/building/inside";
 import { BUTTON, TEXT_LINK } from "@/components/building/styles";
 
+const DESCRIPTION = "Jell 이 만든 서비스의 개인정보 처리방침";
+
 export const metadata: Metadata = {
   title: "개인정보 처리방침",
-  description: "Jell 이 만든 서비스의 개인정보 처리방침",
+  description: DESCRIPTION,
   alternates: { canonical: "/privacy" },
+  openGraph: {
+    type: "website",
+    locale: "ko_KR",
+    siteName: "Jell Portfolio",
+    title: "개인정보 처리방침 | Jell",
+    description: DESCRIPTION,
+    url: "/privacy",
+    // openGraph 를 적으면 상위의 그림이 빠진다
+    images: "/opengraph-image",
+  },
 };
 
 const LIST = "mt-3 list-disc space-y-1.5 pl-5";

@@ -5,6 +5,23 @@
 
 import fs from "fs";
 import path from "path";
+import { metadata as privacy } from "@/app/privacy/page";
+import { metadata as resume } from "@/app/resume/page";
+
+describe("안쪽 화면의 공유 정보", () => {
+  it.each([
+    ["/resume", resume],
+    ["/privacy", privacy],
+  ])("%s 는 제 주소와 제 소개를 내보낸다", (url, metadata) => {
+    expect(metadata.openGraph).toMatchObject({
+      url,
+      title: expect.stringContaining(metadata.title as string),
+      description: metadata.description,
+      images: "/opengraph-image",
+    });
+    expect(metadata.alternates?.canonical).toBe(url);
+  });
+});
 
 describe("SEO Metadata Configuration", () => {
   let layoutContent: string;
