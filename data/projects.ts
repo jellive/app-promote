@@ -658,9 +658,9 @@ export const projectsData: Project[] = [
     },
     achievements: [
       {
-        title: "App Store + Google Play 출시",
-        description: "iOS App Store + Android Play Store 정식 출시 및 운영 중",
-        metric: "App Store + Google Play 출시",
+        title: "Google Play 출시",
+        description: "Google Play 정식 출시 및 운영 중",
+        metric: "Google Play 출시",
       },
       {
         title: "Turborepo 모노레포",

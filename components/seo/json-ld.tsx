@@ -9,12 +9,6 @@ import { linkTo } from "@/lib/building";
 /** 홈의 Person 과 ProfilePage 가 같은 사람을 가리키게 한다 */
 const PERSON_ID = "https://app.jell.kr/#person";
 
-interface SeeksJsonLd {
-  "@type": "JobPosting";
-  title: string;
-  description: string;
-}
-
 interface PersonJsonLdProps {
   name: string;
   alternateName?: string;
@@ -22,7 +16,6 @@ interface PersonJsonLdProps {
   url: string;
   email: string;
   sameAs?: string[];
-  seeks?: SeeksJsonLd;
 }
 
 interface WebsiteJsonLdProps {
@@ -54,7 +47,6 @@ export function PersonJsonLd({
   url,
   email,
   sameAs = [],
-  seeks,
 }: PersonJsonLdProps) {
   const personData: Record<string, unknown> = {
     "@context": "https://schema.org",
@@ -75,7 +67,6 @@ export function PersonJsonLd({
     ],
   };
   if (alternateName) personData.alternateName = alternateName;
-  if (seeks) personData.seeks = seeks;
   const jsonLd = personData;
 
   return (
@@ -241,11 +232,6 @@ export function HomePageJsonLd() {
           "https://www.linkedin.com/in/han-goon-yoo-429980113/",
           "https://blog.jell.kr",
         ]}
-        seeks={{
-          "@type": "JobPosting",
-          title: "시니어 풀스택 개발자",
-          description: "풀타임 또는 프리랜서 시니어 포지션",
-        }}
       />
       <WebsiteJsonLd
         name="Jell Portfolio"

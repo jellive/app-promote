@@ -259,7 +259,7 @@ export default function ResumePage() {
             <strong>8년+</strong> 경력의 풀스택 개발자로, iOS/Flutter 모바일부터
             React/Next.js 웹, NestJS/Spring Boot 백엔드까지 전 영역을
             커버합니다. Clean Architecture와 TDD를 적용한 고품질 코드 작성을
-            지향하며, 현재 새로운 기회를 찾고 있습니다.
+            지향합니다.
           </p>
           <p className="mt-4">
             2016년부터 iOS 앱, WebGL 3D 쇼룸, 핀테크 SaaS까지 플랫폼을 가리지

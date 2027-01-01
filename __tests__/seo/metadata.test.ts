@@ -41,17 +41,8 @@ describe("SEO Metadata Configuration", () => {
       expect(layoutContent).toContain("풀스택 개발자");
     });
 
-    it("should have open to work signal in description", () => {
-      expect(layoutContent).toContain("Senior 포지션 구직 중");
-    });
-
-    it("should include job seeking keywords", () => {
-      expect(layoutContent).toContain("시니어 개발자");
-      expect(layoutContent).toContain("Open to Work");
-    });
-
-    it("should have openGraph title with Open to Work signal", () => {
-      expect(layoutContent).toContain("Open to Work");
+    it("재직 중이므로 구직 중이라고 알리지 않는다", () => {
+      expect(layoutContent).not.toMatch(/구직|open to work/i);
     });
 
     it("should have site URL configured", () => {

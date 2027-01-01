@@ -179,6 +179,12 @@ describe("Achievement Business Metrics", () => {
     expect(achievement.metric).toBe("MAU 500+");
   });
 
+  it("쿡팅 성과는 앱이 없는 App Store 를 말하지 않는다", () => {
+    const cookting = projectsData.find((p) => p.id === "cookting");
+    expect(cookting?.achievements?.length).toBeGreaterThan(0);
+    expect(JSON.stringify(cookting?.achievements)).not.toContain("App Store");
+  });
+
   it("azflow should have achievements with metric values", () => {
     const azflow = getProjectById("azflow");
     expect(azflow?.achievements?.some((a) => a.metric !== undefined)).toBe(
