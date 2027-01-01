@@ -53,7 +53,7 @@ const FACES = [body, sign, roof, jua, yeon, bagel, gugi, song, kirang]
 
 const siteConfig = {
   name: "Jell Portfolio",
-  description: `8년+ 경력 풀스택 개발자 Jell. iOS, Flutter, React, Next.js로 만든 ${projectsData.length}개 프로젝트. Senior 포지션 구직 중`,
+  description: `8년+ 경력 풀스택 개발자 Jell. iOS, Flutter, React, Next.js로 만든 ${projectsData.length}개 프로젝트`,
   url: "https://app.jell.kr",
   author: {
     name: "Jell",
@@ -71,9 +71,7 @@ const siteConfig = {
     "포트폴리오",
     "Jell",
     "시니어 개발자",
-    "구직",
     "Senior Developer",
-    "Open to Work",
     "LiDAR",
     "TDD",
     "Clean Architecture",

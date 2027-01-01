@@ -76,21 +76,6 @@ describe("PersonJsonLd Component", () => {
     const jsonLd = getJsonLdContent(container) as Record<string, unknown>;
     expect(jsonLd?.alternateName).toBe("Jell");
   });
-
-  it("should include seeks when provided", () => {
-    const seeks = {
-      "@type": "JobPosting" as const,
-      title: "시니어 풀스택 개발자",
-      description: "풀타임 또는 프리랜서 시니어 포지션",
-    };
-    const { container } = render(
-      <PersonJsonLd {...defaultProps} seeks={seeks} />,
-    );
-    const jsonLd = getJsonLdContent(container) as Record<string, unknown>;
-    const seeksData = jsonLd?.seeks as Record<string, unknown>;
-    expect(seeksData?.["@type"]).toBe("JobPosting");
-    expect(seeksData?.title).toBe("시니어 풀스택 개발자");
-  });
 });
 
 describe("WebsiteJsonLd Component", () => {
@@ -322,7 +307,7 @@ describe("HomePageJsonLd Component", () => {
     });
   });
 
-  it("should include seeks in Person JSON-LD", () => {
+  it("재직 중이므로 Person JSON-LD 에 구직 정보를 넣지 않는다", () => {
     const { container } = render(<HomePageJsonLd />);
     const scripts = container.querySelectorAll(
       'script[type="application/ld+json"]',
@@ -332,9 +317,8 @@ describe("HomePageJsonLd Component", () => {
         JSON.parse(script.textContent || "{}") as Record<string, unknown>,
     );
     const personJsonLd = jsonLdContents.find((j) => j["@type"] === "Person");
-    const seeks = personJsonLd?.seeks as Record<string, unknown>;
-    expect(seeks?.["@type"]).toBe("JobPosting");
-    expect(seeks?.title).toBe("시니어 풀스택 개발자");
+    expect(personJsonLd).toBeDefined();
+    expect(personJsonLd).not.toHaveProperty("seeks");
   });
 
   it("should include alternateName in Person JSON-LD", () => {
